@@ -39,4 +39,6 @@ uint8_t zui_hit(zui_rect r, int16_t x, int16_t y);
 void zui_fill(const zui *, zui_rect, uint8_t color);
 void zui_frame(const zui *, zui_rect, uint8_t color);
 void zui_label(const zui *, int16_t x, int16_t y, const char *, uint8_t ink, uint8_t paper);
+void zui_button(const zui *, zui_rect, const char *text, uint8_t active);
+void zui_dialog(const zui *, zui_rect, const char *title);
 #endif
