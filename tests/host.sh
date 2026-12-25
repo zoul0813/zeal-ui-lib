@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+"${CC:-gcc}" -std=c99 -Wall -Wextra -Werror -pedantic -Iinclude \
+    src/base.c src/fill.c src/text.c tests/host.c -o "$work/host"
+"$work/host"
