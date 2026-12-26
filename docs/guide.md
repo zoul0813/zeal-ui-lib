@@ -14,7 +14,21 @@ At the root of this repository, with the stock Zeal OS SDCC toolchain and VideoB
 zde --no-tty cmake
 ```
 
-The root `CMakeLists.txt` builds two static archives, `zeal_ui` from the core sources and `zeal_ui_suite` from the optional preset. When configured as the top-level project it also finds `zvb_gfx` and builds `zuidemo` and `zuimin` native programs. When embedded (`add_subdirectory`), it uses the consumer's configured toolchain and does not add the standalone preview targets.
+Install the ZUI SDK once and set `ZUI_PATH` inside ZDE to the installed root.
+After initializing the Zeal OS CMake toolchain, a custom-theme app uses:
+
+```cmake
+zos_use(zui)
+find_package(ZUI CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE ZUI::Core)
+```
+
+To use the optional suite preset explicitly, request `COMPONENTS SuiteTheme`
+in `find_package` and link `ZUI::SuiteTheme` in addition to `ZUI::Core`.
+The SDK can be built without the preset (`-DZUI_BUILD_SUITE_THEME=OFF`);
+requesting it from a core-only install fails during configure. ZUI's
+standalone examples supply their own theme and work without the preset.
+See [Clean suite build](suite-build.md) for pinned review-build commands.
 
 For an embedded build, use the same CMake dependency and ordered SDCC `-k` / `-l` options as the actual [standalone targets](../CMakeLists.txt). The editor projects apply the same pattern to both archives under `${CMAKE_CURRENT_BINARY_DIR}/zui`; keep `LINK_DEPENDS` on both archives. Do not pass a bare archive in place of the search/link pair: the pinned linker can interpret it as the output name. Follow [the clean suite build](suite-build.md) for the exact source pins and workflow.
 
