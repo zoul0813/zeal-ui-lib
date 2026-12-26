@@ -16,7 +16,9 @@ static __sfr __at(0xf0) page0;
 static uint8_t os, narrow;
 uint8_t demo_state;
 static uint8_t row[320];
-static uint8_t pointer_under[3][3], pointer_visible;
+#ifndef ZUI_MINIMAL
+static uint8_t pointer_under[64], pointer_visible;
+#endif
 static uint16_t saved[7];
 static uint16_t stride;
 static gfx_context gfx;
@@ -57,9 +59,9 @@ static const zui_layout layouts[] = {
 };
 static const zui_theme theme = {
   {249,250,251,252,253,254}, {0x0843,0x3a28,0x858e,0xffff,0xff00,0xf880},
-  {glyphs,'A','D','D',3,5,5}, layouts, 2
+  {glyphs,'A','D','D',3,5,5,ZUI_FONT_COLUMNS}, layouts, 2
 };
-static const zui_renderer renderer = {fill, span};
+static const zui_renderer renderer = {fill, span, 0};
 static void paint(void) {
     const zui_layout *l = ui.layout;
     const uint8_t *c = theme.index;
@@ -67,8 +69,12 @@ static void paint(void) {
     zui_rect menu = {4,11,76,24};
     uint8_t i;
     zui_fill(&ui, all, c[ZUI_BG]);
-    zui_fill(&ui, l->header, c[ZUI_PANEL]);
+#ifndef ZUI_MINIMAL
+    static const char *const headings[] = {"ABC", "BAD"};
+    zui_heading(&ui,l->header,4,3,24,headings,2);
+#else
     zui_label(&ui, 4, 3, "ABCD", c[ZUI_WHITE], c[ZUI_PANEL]);
+#endif
     zui_frame(&ui, l->canvas, c[ZUI_EDGE]);
     for (i=0; i<16; ++i) {
         zui_rect cell = {25 + i*9, 13 + i*9, 8,8};
@@ -78,26 +84,44 @@ static void paint(void) {
     zui_fill(&ui, l->strip, c[ZUI_PANEL]);
     zui_label(&ui, 4, l->status.y+1, "DCBA", c[ZUI_WHITE], c[ZUI_BG]);
     zui_fill(&ui, edge, c[ZUI_WARNING]);
+#ifndef ZUI_MINIMAL
+    for (i=0; i<5; ++i) {
+        zui_rect swatch = {8+i*14,l->strip.y+3,12,12};
+        zui_swatch(&ui, swatch, c[i+1], !i, i==2);
+    }
     if (demo_state == 1) {
         zui_button(&ui, menu, "ABC", 1);
     } else if (demo_state == 2) {
         zui_dialog(&ui, l->modal, "BAD");
     }
+#else
+    zui_button(&ui, menu, "ABC", 1);
+#endif
 }
 
-/* Preview-only clipped edge marker; the full shared cursor is not implemented. */
-static void edge_pointer(void) {
-    uint16_t x = ui.layout->width - 3, y = ui.layout->height - 3;
-    uint8_t line, tip[3] = {252,252,252};
-    for (line=0; line<3; ++line) {
-        uint16_t a = (y+line) * stride + x;
-        if (!pointer_visible) {
-            transfer(BITMAP+(a>>14),a&16383,pointer_under[line],3,0);
-            span(0,x,y+line,tip,3);
-        } else span(0,x,y+line,pointer_under[line],3);
+#ifndef ZUI_MINIMAL
+static void cursor_transfer(void *target, uint16_t x, uint16_t y, uint8_t w, uint8_t h,
+                            uint8_t *data, uint8_t store) {
+    uint16_t a = y * stride + x;
+    (void)target;
+    while (h--) {
+        uint16_t offset = a & 16383, first = 16384 - offset;
+        uint8_t page = BITMAP + (a >> 14);
+        if (w > first) {
+            transfer(page,offset,data,first,store);
+            transfer(page+1,0,data+first,w-first,store);
+        } else transfer(page,offset,data,w,store);
+        data += 8;
+        a += stride;
     }
+}
+
+static void edge_pointer(void) {
+    zui_pointer8(&ui, ui.layout->width - 3, ui.layout->height - 3,
+                 !pointer_visible, pointer_under, cursor_transfer);
     pointer_visible ^= 1;
 }
+#endif
 
 static void set_mode(void) {
     uint8_t border = 255;
@@ -132,8 +156,10 @@ int main(void) {
             key = keys[i];
             if (key == KB_RELEASED) { released = 1; continue; }
             if (released) { released = 0; continue; }
+#ifndef ZUI_MINIMAL
             if (key == 'r') { edge_pointer(); continue; }
             if (pointer_visible) edge_pointer();
+#endif
             if (key == 'm') { narrow ^= 1; demo_state = 0; set_mode(); }
             else if (key == KB_F10) { demo_state = 1; paint(); }
             else if (key == '\n' && demo_state == 1) { demo_state = 2; paint(); }

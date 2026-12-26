@@ -28,7 +28,7 @@ s = '#include "zeal_ui.h"\n' + s[:start] + '''static const zui_layout layout = {
 static const zui_theme preview_theme = {
   {250, 251, 252, 253, 254, 255},
   {0x10c5, 0x21a9, 0x42ae, 0xef9e, 0x46f7, 0xfe67},
-  {&font[0][0], 32, 122, '?', 5, 7, 6}, &layout, 1
+  {&font[0][0], 32, 122, '?', 5, 7, 6, ZUI_FONT_COLUMNS}, &layout, 1
 };
 static zui ui;
 static byte preview_row[320];

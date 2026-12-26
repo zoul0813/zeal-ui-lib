@@ -1,4 +1,4 @@
-# Zeal UI library — preview slice
+# Zeal UI library
 
 The Zeal editor suite uses the sprite editor as its visual reference. Sprite
 conversion must preserve native RGB pixels; font and tilemap may adopt the
@@ -7,15 +7,15 @@ LAB-84 plan (revision 3).
 
 The caller supplies the renderer (including VRAM mapping and stride), a
 scanline buffer and a read-only theme. A missing theme or viewport variant
-is an error. The core does not own VideoBoard or MMU state. The suite preset
-will be a separate optional artifact pinned by all three editors. Native
+is an error. The core does not own VideoBoard or MMU state. The optional suite preset is a separate `zeal_ui_suite.lib` archive. Every
+consumer explicitly passes a theme to `zui_init`, including the three editors. Native
 layout targets are 256×240 mode 2 and 320×200 mode 3.
 
-This is a native preview slice, not a converted editor release. Run
+Run
 `sh tests/host.sh` for the renderer-contract check on a C99 host. Native
 verification uses `zde --no-tty cmake` and the stock SDCC SDK.
 
-### Native preview checkpoint (not a release)
+### Initial native preview checkpoint (use commit `5da9f9b`)
 
 Build the custom-theme Zeal OS demo with `zde --no-tty cmake`. Launch
 `build/zuidemo.bin` from ZShell; `M` changes native bitmap mode, `F10` opens
@@ -44,7 +44,7 @@ This is not a full conversion or complete parity matrix. On this SDK the
 SDCC linker expects the archive to be specified with explicit `-k` and
 `-l` before the IHX output name; a bare archive argument there fails.
 
-### Native companion previews (not a release)
+### Initial native companion previews (use commit `a13907e`)
 
 Generate disposable native slices from the pinned references. These use the
 same sprite bitmap lettering, RGB565 roles, buttons and modal frames. They
@@ -73,3 +73,31 @@ current 8×12 VRAM font, and the 4bpp 16×16 starter font. They assert native
 workspace restoration after Esc. A native stable poll is required before
 reading user symbols after frame capture: the emulator can stop at a frame
 boundary with a VRAM window mapped over a user page.
+
+
+### Integration and verification
+
+- Include `zeal_ui.h`. Supply viewport variants, color indices/RGB565 values,
+  a bitmap font, and a renderer with `fill` and `write` spans. The application
+  owns bitmap mode, stride, palette uploads and banking. Use the renderer's
+  optional `frame` only for an in-bounds fast path with identical output.
+- Pass a caller-owned row buffer of at least `width` bytes. Calls are
+  synchronous, not re-entrant. Cursor calls use a caller-owned 64-byte save
+  block plus the idle row buffer; hide at the original position before any
+  covered content changes. Theme glyphs may be column-packed (LSB at top)
+  or row-packed (LSB at right). The underlying text function clips to the
+  active viewport, not the monitor border.
+- In an embedded CMake consumer specify `-k …/zui -l zeal_ui.lib` before the
+  IHX output name with SDCC. Apps opting into the suite include
+  `zeal_ui_suite.h`, also specify `-l zeal_ui_suite.lib`, and initialize with
+  `&zui_suite_theme`. Set `LINK_DEPENDS` on both actual archives to relink
+  on changes. The core and the demos never pull the preset implicitly.
+- `zuimin.bin` is the minimal native custom-theme case; `zuidemo.bin` adds
+  dropdown, dialog, swatches and the shared clipped cursor. `R` shows/hides
+  the pointer at the right/bottom edge. Both select bitmap mode with `M`.
+- The sprite conversion uses the pinned sprite baseline and a local patch;
+  never push it to the personal reference repository. The original
+  `tests/preview/sprite_frames.py`, plus `sprite_matrix.py` and
+  `sprite_timing.py` in the same directory, take the baseline tree and the
+  built converted tree. The matrix checks RGB only; document bytes are
+  checked by the separate TF workflows.

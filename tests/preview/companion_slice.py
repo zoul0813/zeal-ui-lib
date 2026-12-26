@@ -67,7 +67,7 @@ front = font.replace('const byte', 'const uint8_t') + '''
 static const zui_layout layout = {320, 200};
 static const zui_theme suite = {
     {250,251,252,253,254,255}, {0x10c5,0x21a9,0x42ae,0xef9e,0x46f7,0xfe67},
-    {&font[0][0],32,122,'?',5,7,6}, &layout,1
+    {&font[0][0],32,122,'?',5,7,6,ZUI_FONT_COLUMNS}, &layout,1
 };
 static void preview_init(void);
 '''

@@ -16,18 +16,30 @@ static void write(void *target, uint16_t x, uint16_t y, const uint8_t *p, uint16
     assert(w && x + w <= b->w && y < b->h);
     memcpy(b->data + y * (size_t)b->stride + x, p, w);
 }
+static void cursor_io(void *target, uint16_t x, uint16_t y, uint8_t w, uint8_t h,
+                      uint8_t *data, uint8_t store)
+{
+    struct bitmap *b = target;
+    assert(w && h && x + w <= b->w && y + h <= b->h);
+    while (h--) {
+        if (store) write(target,x,y,data,w);
+        else memcpy(data,b->data+y*(size_t)b->stride+x,w);
+        ++y;
+        data+=8;
+    }
+}
 static uint8_t pixel(const struct bitmap *b, uint16_t x, uint16_t y)
 {
     return b->data[y * (size_t)b->stride + x];
 }
 int main(void)
 {
-    static const zui_renderer renderer = { fill, write };
+    static const zui_renderer renderer = { fill, write, NULL };
     static const uint8_t columns[] = { 3, 2 };
     static const zui_layout layouts[] = {{.width=256,.height=240}, {.width=320,.height=200}};
     static const zui_theme theme = {
         .index = {0, 1, 2, 3, 4, 5},
-        .font = { columns, 'A', 'A', 'A', 2, 2, 3 }, .layouts = layouts, .layout_count = 2
+        .font = { columns, 'A', 'A', 'A', 2, 2, 3, ZUI_FONT_COLUMNS }, .layouts = layouts, .layout_count = 2
     };
     struct bitmap b;
     uint8_t row[320];
@@ -52,6 +64,14 @@ int main(void)
         assert(zui_hit((zui_rect){0,0,b.w,b.h}, b.w-1, b.h-1));
         assert(!zui_hit((zui_rect){0,0,b.w,b.h}, b.w, b.h-1));
         assert(!zui_hit((zui_rect){0,0,b.w,b.h}, b.w-1, b.h));
+        uint8_t backup[64];
+        zui_fill(&ui, (zui_rect){b.w-3,b.h-3,3,3}, 9);
+        zui_pointer8(&ui, b.w-3, b.h-3, 1, backup, cursor_io);
+        assert(pixel(&b,b.w-3,b.h-3) == 0 && pixel(&b,b.w-2,b.h-3) == 9);
+        assert(pixel(&b,b.w-2,b.h-1) == 3 && pixel(&b,b.w-1,b.h-1) == 0);
+        zui_pointer8(&ui, b.w-3, b.h-3, 0, backup, cursor_io);
+        assert(pixel(&b,b.w-3,b.h-3) == 9 && pixel(&b,b.w-1,b.h-1) == 9);
+        zui_pointer8(&ui, b.w, b.h, 1, backup, cursor_io);
         for (unsigned y = 0; y < b.h; ++y)
             for (unsigned x = b.w; x < b.stride; ++x) assert(pixel(&b,x,y) == 0);
     }
