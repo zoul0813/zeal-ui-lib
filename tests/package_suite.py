@@ -22,19 +22,28 @@ def main():
     args = cli.parse_args()
     sprite,tilemap,font,lib,evidence = (getattr(args,k).resolve() for k in ('sprite','tilemap','font','lib','evidence'))
     sys.path.insert(0,str(font/'tests'))
-    from companions import shell,asset_map
+    from companions import shell
     from tf_fixture import seed
     from tf_read import extract
     from native_session import NativeSession
 
     bins = {'zse.bin':sprite/'bin/zse.bin','ztme.bin':tilemap/'bin/ztme.bin',
             'zfe.bin':font/'bin/zfe.bin','zuidemo.bin':lib/'build/zuidemo.bin'}
+    sample_paths = {
+        **{f'rocket.{ext}': sprite/'examples'/f'rocket.{ext}' for ext in ('zts', 'ztp')},
+        **{f'demo.{ext}': tilemap/'examples'/f'demo.{ext}' for ext in ('zts', 'ztp')},
+        'suite.ztme': tilemap/'examples/demo.ztme',
+        **{f'arcade16.{ext}': font/'examples'/f'arcade16.{ext}'
+           for ext in ('txt', 'zts', 'ztp')},
+    }
+    samples = {name: path.read_bytes() for name, path in sample_paths.items()}
     if args.action == 'build':
-        art,pal = ((sprite/'examples'/('rocket.'+ext)).read_bytes() for ext in ('zts','ztp'))
-        sample = asset_map('rocket.zts','rocket.ztp',art,pal,4)
-        entries = {**{k:p.read_bytes() for k,p in bins.items()},
-                   'suite.ztme':sample,'rocket.zts':art,'rocket.ztp':pal,
-                   'README.txt':b'''Zeal editor suite - LAB-84\n\nCopy the files in this ZIP to a writable TF card's root. No firmware.\nUse the TF drive letter shown by ZShell (T: below is an example).\n\ncd t:/\n./zse.bin rocket.zts\n./ztme.bin suite.ztme\n./zfe.bin\n./zuidemo.bin\n\nSprite: Enter for 4bpp. Font: choose Current VRAM Font to start.\nFor sprite/tilemap use A (Save As) to leave the sample files unchanged.\nAll editors support F10 menus and Q to quit. Esc dismisses dialogs.\nDemo: M changes mode, F10 then Enter opens the dialog, Esc dismisses,\nR toggles the clipped cursor, and Q returns to ZShell.\n\nBack up original artwork. Leave ample space for saves and backups.\nDo not retry over a partial file. Use a new filename for recovery.\nThe pinned ROM can leave a partial file on a full TF; use private media\nfor tests. Manual physical display, keyboard and mouse are not verified.\n'''}
+        entries = {**{k:p.read_bytes() for k,p in bins.items()}, **samples,
+                   'README.txt':b'''Zeal editor suite - LAB-84\n\nCopy the files in this ZIP to a writable TF card's root. No firmware.\nUse the TF drive letter shown by ZShell (T: below is an example).\n\ncd t:/\n./zse.bin rocket.zts\n./ztme.bin suite.ztme\n./zfe.bin\n./zuidemo.bin\n\nSprite: Enter for 4bpp.
+Tilemap: suite.ztme is the original demo.ztme; keep demo.zts and demo.ztp
+next to it so the editor can resolve both links.
+Font: choose Current VRAM Font, or open arcade16.zts as 1bpp with its
+same-name palette. arcade16.txt is the editable starter source.\nFor sprite/tilemap use A (Save As) to leave the sample files unchanged.\nAll editors support F10 menus and Q to quit. Esc dismisses dialogs.\nDemo: M changes mode, F10 then Enter opens the dialog, Esc dismisses,\nR toggles the clipped cursor, and Q returns to ZShell.\n\nBack up original artwork. Leave ample space for saves and backups.\nDo not retry over a partial file. Use a new filename for recovery.\nThe pinned ROM can leave a partial file on a full TF; use private media\nfor tests. Manual physical display, keyboard and mouse are not verified.\n'''}
         with zipfile.ZipFile(args.zip,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
             for name,data in sorted(entries.items()):
                 info=zipfile.ZipInfo(name,(2026,12,25,0,0,0))
@@ -42,9 +51,11 @@ def main():
         return
 
     with zipfile.ZipFile(args.zip) as z:
-        assert set(z.namelist()) == {*bins,'suite.ztme','rocket.zts','rocket.ztp','README.txt'}
+        assert set(z.namelist()) == {*bins, *samples, 'README.txt'}
         assert z.testzip() is None
         entries = {name:z.read(name) for name in z.namelist()}
+    for name, expected in samples.items():
+        assert entries[name] == expected, name
     for app,path in bins.items():
         assert entries[app] == path.read_bytes(), app
     evidence.mkdir(parents=True,exist_ok=True)
@@ -87,7 +98,8 @@ def main():
                     key('O'); string('rocket.zts'); key('ENTER'); key('ENTER')
                     commands.extend(('expect mem _mode 0','expect mem _pixels 1'))
                 elif app == 'ztme.bin':
-                    commands.append('expect mem _loaded 1');key('F10');key('ESC')
+                    commands.extend(('expect mem _loaded 1', 'expect mem _info 12 8 4'))
+                    key('F10');key('ESC')
                     key('F3');key('HOME');key('RIGHT');key('ENTER');key('SPACE')
                     commands.append('expect mem _dirty 1');key('F2');commands.append('expect mem _dirty 0')
                     key('O');string('suite.ztme');key('ENTER')
