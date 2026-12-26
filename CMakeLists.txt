@@ -6,7 +6,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(zeal_ui C)
 endif()
 add_library(zeal_ui STATIC src/base.c src/hit.c src/fill.c src/text.c src/button.c src/dialog.c
-    src/number.c src/cursor.c src/swatch.c src/field.c src/menu.c src/strip.c src/status.c)
+    src/number.c src/cursor.c src/swatch.c src/field.c src/meter.c src/heading.c src/menu.c src/strip.c src/status.c)
 target_include_directories(zeal_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 add_library(zeal_ui_suite STATIC src/suite.c)
 target_include_directories(zeal_ui_suite PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")

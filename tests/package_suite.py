@@ -106,8 +106,13 @@ Edit Path accepts text without writing any file. Esc cancels,\nR toggles the cli
                     key('O');string('suite.ztme');key('ENTER')
                     commands.extend(('expect mem _mode 0','expect mem _document 1'))
                 else:
-                    key('M');key('F10');commands.append('expect mem _demo_state 1')
-                    key('ENTER');commands.append('expect mem _demo_state 2');key('ESC');key('R');key('R')
+                    for mode in (3,2):
+                        commands.append(f'frame 1000000 demo-mode{mode}-workspace.ppm')
+                        key('F10');commands.append('expect mem _demo_state 1')
+                        key('DOWN');key('UP');key('ENTER');commands.append('expect mem _demo_state 2')
+                        key('A');commands.append(f'frame 1000000 demo-mode{mode}-field.ppm')
+                        key('ESC');commands.append('expect mem _demo_state 0');key('R');key('R')
+                        if mode == 3: key('M')
                 commands += ['press Q','run 350000','release Q','run 40000000',f'frame 1000000 {app}-shell.ppm','quit']
                 script='\n'.join(commands)+'\n'
                 (evidence/(app+'.commands')).write_text(script)
