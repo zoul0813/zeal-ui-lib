@@ -11,7 +11,7 @@ is an error. The core does not own VideoBoard or MMU state. The suite preset
 will be a separate optional artifact pinned by all three editors. Native
 layout targets are 256×240 mode 2 and 320×200 mode 3.
 
-This is an early source slice, not a native preview or converted editor. Run
+This is a native preview slice, not a converted editor release. Run
 `sh tests/host.sh` for the renderer-contract check on a C99 host. Native
 verification uses `zde --no-tty cmake` and the stock SDCC SDK.
 
@@ -43,3 +43,33 @@ chrome while keeping app input, document and remaining render code intact.
 This is not a full conversion or complete parity matrix. On this SDK the
 SDCC linker expects the archive to be specified with explicit `-k` and
 `-l` before the IHX output name; a bare archive argument there fails.
+
+### Native companion previews (not a release)
+
+Generate disposable native slices from the pinned references. These use the
+same sprite bitmap lettering, RGB565 roles, buttons and modal frames. They
+retain the original map/glyph rendering, fields and controls. The tilemap
+retains its full 16-column workspace, and the font retains both grid sizes.
+This is not the full conversion (app-owned labels, geometry, selection and
+file operations remain; the suite theme is still duplicated in the preview
+adapters, not yet pinned as a separate archive).
+
+```sh
+for app in tilemap font; do
+  python3 zeal-ui-lib/tests/preview/companion_slice.py "$app" references/zeal-sprite-editor \
+    "references/zeal-$app-editor" "$app-preview-ui"
+  (cd "$app-preview-ui" && zde --no-tty cmake)
+done
+for kind in tilemap font font-game; do
+  case "$kind" in tilemap) app=tilemap;; *) app=font;; esac
+  python3 zeal-ui-lib/tests/preview/companion_frames.py "$kind" "$app-preview-ui" \
+    references/zeal-sprite-editor/examples "evidence/$kind"
+done
+```
+
+The mode-3 scenarios use the rocket tileset on private writable TF, the
+current 8×12 VRAM font, and the 4bpp 16×16 starter font. They assert native
+320×240 decodes, top and bottom borders, menu/dialog footprints and exact
+workspace restoration after Esc. A native stable poll is required before
+reading user symbols after frame capture: the emulator can stop at a frame
+boundary with a VRAM window mapped over a user page.
