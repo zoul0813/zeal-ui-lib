@@ -8,13 +8,16 @@ The application supplies a `zui_renderer`, opaque target pointer, complete `zui_
 
 ## Build and link
 
-At the root of this repository, with the stock Zeal OS SDCC toolchain and VideoBoard SDK available:
+Install ZUI through the Software Collection in ZDE:
 
 ```sh
-zde --no-tty cmake
+zde --no-tty deps install zui
 ```
 
-Install the ZUI SDK once and set `ZUI_PATH` inside ZDE to the installed root.
+ZDE exports the installed SDK root as `ZUI_PATH`. For the unpublished LAN
+candidate, first load the [review catalog](suite-build.md#software-collection-setup).
+SDK maintainers may instead stage a private SDK as described in the [README](../README.md#build-from-source-sdk-maintainers).
+
 After initializing the Zeal OS CMake toolchain, a custom-theme app uses:
 
 ```cmake
@@ -30,7 +33,8 @@ requesting it from a core-only install fails during configure. ZUI's
 standalone examples supply their own theme and work without the preset.
 See [Clean suite build](suite-build.md) for pinned review-build commands.
 
-For an embedded build, use the same CMake dependency and ordered SDCC `-k` / `-l` options as the actual [standalone targets](../CMakeLists.txt). The editor projects apply the same pattern to both archives under `${CMAKE_CURRENT_BINARY_DIR}/zui`; keep `LINK_DEPENDS` on both archives. Do not pass a bare archive in place of the search/link pair: the pinned linker can interpret it as the output name. Follow [the clean suite build](suite-build.md) for the exact source pins and workflow.
+The imported targets provide SDCC link flags and archive dependencies. Do not
+add ZUI as a source subdirectory, hard-code archive paths, or fetch it from CMake.
 
 The host check compiles selected core routines with GCC and checks renderer-contract behavior:
 
@@ -63,7 +67,7 @@ The suite preset is a separate static archive (`zeal_ui_suite.lib`) and header (
 
 ## Working SDCC examples
 
-Both examples are build targets from the same [complete source](../preview/main.c), not host-only snippets or placeholder callbacks. `zuimin` uses only core drawing, labels and a button; `zuidemo` adds a dropdown, field, dialog, swatches and a clipped cursor. The difference is controlled by `ZUI_MINIMAL` in CMake. Use the source and the matching `.map` files in `build/` to see what actually links.
+Both examples are build targets from the same [complete source](../examples/main.c), not host-only snippets or placeholder callbacks. `zuimin` uses only core drawing, labels and a button; `zuidemo` adds a dropdown, field, dialog, swatches and a clipped cursor. The difference is controlled by `ZUI_MINIMAL` in CMake. Use the source and the matching `.map` files in the separate example build to see what actually links.
 
 1. Start with `span`, `fill` and `transfer`: the example computes an address using the active stride and splits spans that cross a 16 KiB boundary. The program restores the mapped page before leaving `transfer`.
 2. Read `theme`, `layouts` and `set_mode`: the demo supplies its own colors and layouts, shares the standalone glyph data without linking the suite preset, and initializes a context for the selected mode. Keep the roles in the palette slots listed in `theme.index`.
@@ -72,4 +76,4 @@ Both examples are build targets from the same [complete source](../preview/main.
 
 ## Native demo
 
-The CMake standalone build produces `zuidemo.bin` and `zuimin.bin`. The demo owns mode selection, renderer banking/stride, palette setup/restoration, keyboard input and ZShell return. `M` switches modes, `F10` opens the menu, Up/Down selects an item, Enter activates it, and Esc cancels. In Edit Path, type a short path, use Backspace to edit and Enter to keep the demo value in memory; it never writes files. `R` toggles the clipped cursor outside the field and `Q` returns to ZShell. The minimal demo excludes the optional interactive widgets and cursor. Neither demo links or initializes the suite preset; both define a local custom theme in `preview/main.c`.
+The [standalone example project](../examples/README.md) produces `zuidemo.bin` and `zuimin.bin`. The demo owns mode selection, renderer banking/stride, palette setup/restoration, keyboard input and ZShell return. `M` switches modes, `F10` opens the menu, Up/Down selects an item, Enter activates it, and Esc cancels. In Edit Path, type a short path, use Backspace to edit and Enter to keep the demo value in memory; it never writes files. `R` toggles the clipped cursor outside the field and `Q` returns to ZShell. The minimal demo excludes the optional interactive widgets and cursor. Neither demo links or initializes the suite preset; both define a local custom theme in `examples/main.c`.

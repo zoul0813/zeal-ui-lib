@@ -1,6 +1,33 @@
 # Clean suite build
 
-Use fresh sibling checkouts `library`, `sprite`, `tilemap`, `font` at the exact review heads recorded with the delivery. All three `UI-PIN` files must match the library checkout. Run the following from their parent, a disposable workspace mounted at `/src` by stock ZDE. The builder installs ZUI once to `library/sdk-build/sdk` and sets `ZUI_PATH` inside the container. It never copies the library into a consumer or fetches sources at configure/build time.
+## Software Collection setup
+
+Install Zeal OS and the VideoBoard SDK in stock ZDE. Use `zde --no-tty deps install zui` with a catalog that includes the matching SDK. The
+unpublished review entry is in
+[`retro-lab/Zeal-Software-Collection`](https://tmaster.local:13443/retro-lab/Zeal-Software-Collection/src/branch/feature/LAB-84-zui-catalog).
+For review, use disposable ZDE state. From a Collection clone checked out at
+the **exact review revision in the delivery record**, copy `collection.yml`
+into that installation's user-state directory (where ZDE keeps `deps.env`).
+Do not run `zde update` afterwards: it fetches the public catalog instead.
+The installer must be able to fetch the catalog's pinned library URL.
+
+```sh
+zde --no-tty deps install zui
+zde --no-tty exec sh -ec 'test -s "$ZUI_PATH/cmake/zui-config.cmake" && test -s "$ZUI_PATH/lib/zeal_ui_suite.lib"'
+```
+
+ZDE automatically exports `ZUI_PATH`. All editors discover the SDK with
+`zos_use(zui)` and `find_package(ZUI CONFIG REQUIRED COMPONENTS SuiteTheme)`.
+There is no source copy or configure-time dependency fetch. Custom-theme
+consumers use the core alone (see [guide](guide.md#build-and-link)).
+
+## Build and package
+
+For an individual editor, run `zde --no-tty cmake` in its clean checkout.
+To build the complete suite, use fresh sibling checkouts `library`, `sprite`,
+`tilemap` and `font` at the exact delivery heads. Match the catalog's SDK pin,
+the checked-out library revision and all three `UI-PIN` files. From the parent
+workspace, with ZUI already installed as above:
 
 ```sh
 sh library/tools/build-suite.sh library sprite tilemap font
@@ -9,6 +36,9 @@ python3 library/tests/package_suite.py build suite.zip sprite tilemap font libra
 python3 library/tests/package_suite.py check suite.zip sprite tilemap font library evidence
 ```
 
-The build script compiles the standalone examples as external SDK consumers. `sprite/bin`, `tilemap/bin`, `font/bin` and `library/build` hold binaries and matching maps. The package checker runs the TF-root ZIP with private media and does not flash anything.
-
-For an already provisioned SDK, build each editor with stock `zde --no-tty cmake`; ZDE must supply `ZUI_PATH` inside the build environment. The ZUI install contains `cmake/`, `include/` and `lib/`. The `zui_sdk` target creates this layout at `<build>/sdk`; `cmake --install <build> --prefix <path>` can also install it elsewhere. All editors request the optional suite component so that the same theme is selected explicitly. Custom-theme projects can use the core alone (see [guide](guide.md)). Record the SDCC version and installed Zeal OS/VideoBoard SDK revisions for reproducibility.
+The helper builds the examples as installed-SDK consumers. For standalone
+use, copy `library/examples/` to a workspace without the ZUI checkout and
+run `zde --no-tty cmake` there. The suite helper places demo binaries/maps in
+`library/build/` for packaging; editor binaries are in their `bin/` directories.
+The package checker runs the TF-root ZIP with private media and does not flash
+anything. Record the SDCC version and installed SDK revisions for reproducibility.

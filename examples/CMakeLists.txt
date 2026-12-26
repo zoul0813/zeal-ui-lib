@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 set(ZOS_TOOLCHAIN sdcc)
 include($ENV{ZOS_PATH}/cmake/zos_init.cmake)
-project(zui_installed_examples C)
+project(zui_examples C)
 find_program(CMAKE_OBJCOPY NAMES objcopy REQUIRED)
 zos_use(zvb)
 find_package(ZVB_SDK REQUIRED)

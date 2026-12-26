@@ -17,15 +17,13 @@ done
 zde --no-tty exec sh -ec '
     cd /src
     lib=$1; shift
-    cmake -S "$lib" -B "$lib/sdk-build" -DZUI_BUILD_EXAMPLES=OFF
-    cmake --build "$lib/sdk-build" --target zui_sdk
-    export ZUI_PATH="$PWD/$lib/sdk-build/sdk"
+    : "${ZUI_PATH:?Install zui through the Software Collection before building}"
+    export GIT_ALLOW_PROTOCOL= GIT_TERMINAL_PROMPT=0
     for app do
         cmake -S "$app" -B "$app/build"
         cmake --build "$app/build" --parallel 3
     done
-    mkdir "$lib/installed-examples"
-    cp "$lib/tests/installed/CMakeLists.txt" "$lib/preview/main.c" "$lib/installed-examples/"
+    cp -R "$lib/examples" "$lib/installed-examples"
     cmake -S "$lib/installed-examples" -B "$lib/build"
     cmake --build "$lib/build" --parallel 2
 ' sh "$lib" "$@"

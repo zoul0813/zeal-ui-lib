@@ -57,7 +57,7 @@ static void fill(void *target, uint16_t x, uint16_t y, uint16_t w, uint16_t h, u
 
 /* Reuse the bitmap data, not the suite preset or its colors/layout. */
 static const uint8_t glyphs[][7] = {
-#include "../src/glyph5x7.inc"
+#include "glyph5x7.inc"
 };
 static const zui_layout layouts[] = {
   {256,240,{0,0,256,11},{24,12,160,160},{0,12,24,160},{184,12,72,160},{0,172,256,60},{0,232,256,8},{16,38,224,154}},
