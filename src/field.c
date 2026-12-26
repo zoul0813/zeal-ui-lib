@@ -25,3 +25,9 @@ void zui_meter(const zui *ui, zui_rect r, uint16_t amount, uint8_t focus)
     if (amount < r.w) r.w = amount;
     zui_fill(ui, r, c[focus ? ZUI_WARNING : ZUI_ACCENT]);
 }
+
+void zui_field_title(const zui *ui, int16_t x, int16_t y, const char *label, uint8_t focused)
+{
+    const uint8_t *c = ui->theme->index;
+    zui_label(ui, x, y, label, c[focused ? ZUI_WARNING : ZUI_WHITE], c[ZUI_PANEL]);
+}

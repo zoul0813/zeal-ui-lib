@@ -52,6 +52,15 @@ void zui_field(const zui *, zui_rect, const char *, uint8_t visible_chars, uint8
 void zui_meter(const zui *, zui_rect, uint16_t amount, uint8_t focused);
 void zui_heading(const zui *, zui_rect, int16_t x, int16_t y, uint8_t pitch,
                  const char *const *labels, uint8_t count);
+/* Shared dropdown geometry for drawing, hit testing and restoring the canvas. */
+#define ZUI_MENU_ROW_HEIGHT 12
+void zui_menu_rect(const zui *, zui_rect *out, uint16_t anchor, uint16_t width,
+                   uint8_t first_row, uint8_t rows);
+/* Optional shortcut and check mark are NULL when not used. */
+void zui_menu_row(const zui *, zui_rect, const char *label, const char *shortcut,
+                  uint8_t checked, uint8_t selected);
+void zui_menu_tab(const zui *, zui_rect, const char *label, uint8_t selected);
+void zui_field_title(const zui *, int16_t x, int16_t y, const char *, uint8_t focused);
 void zui_selection(const zui *, zui_rect, uint8_t selected);
 void zui_status(const zui *);
 /* Transfer a clipped block with an eight-byte buffer stride. */

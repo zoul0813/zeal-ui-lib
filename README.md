@@ -37,3 +37,5 @@ Include `zeal_ui.h`, provide a complete theme, a renderer with `fill` and `write
 Launch `build/zuidemo.bin` from ZShell. Press `M` to switch between the two supported bitmap viewports, `F10` to open the menu, `Enter` to open its dialog, `Esc` to dismiss, `R` to toggle a clipped edge marker, and `Q` to return to ZShell. `zuimin.bin` is a smaller custom-theme example. The preview sets its own palette and RGB565 colors; neither demo implicitly uses `zui_suite_theme`.
 
 See the [native screenshots](docs/screenshots.md) for workspace/buttons, menu, dialog and palette-marker captures with their provenance.
+
+[Build the complete editor suite from clean checkouts](docs/suite-build.md).

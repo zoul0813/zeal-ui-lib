@@ -16,19 +16,7 @@ zde --no-tty cmake
 
 The root `CMakeLists.txt` builds two static archives, `zeal_ui` from the core sources and `zeal_ui_suite` from the optional preset. When configured as the top-level project it also finds `zvb_gfx` and builds `zuidemo` and `zuimin` native programs. When embedded (`add_subdirectory`), it uses the consumer's configured toolchain and does not add the standalone preview targets.
 
-In an SDCC application, include the library headers and link `zeal_ui.lib`. The actual project preview links using `-k <build-directory> -l zeal_ui.lib` before the IHX output name; a bare archive argument is not interchangeable with this order on the documented SDK/linker. Set a link dependency on the archive so edits trigger relinking. For example, in the consumer's CMake configuration after adding this repository as `zui`:
-
-```cmake
-add_subdirectory(zui)
-add_dependencies(my_app zeal_ui)
-target_include_directories(my_app PRIVATE zui/include)
-set(zui_archive_dir "${CMAKE_CURRENT_BINARY_DIR}/zui")
-target_link_libraries(my_app PRIVATE "-k ${zui_archive_dir}" "-l zeal_ui.lib")
-set_property(TARGET my_app APPEND PROPERTY LINK_DEPENDS
-             "${zui_archive_dir}/zeal_ui.lib")
-```
-
-For a non-CMake SDCC link command, follow the repository's demonstrated explicit search path and archive options (`-k …/zui/build -l zeal_ui.lib`) before the IHX output name. Exact command-line details can vary with the consuming project's ZDE toolchain setup; verify the final map and output for that application.
+For an embedded build, use the same CMake dependency and ordered SDCC `-k` / `-l` options as the actual [standalone targets](../CMakeLists.txt). The editor projects apply the same pattern to both archives under `${CMAKE_CURRENT_BINARY_DIR}/zui`; keep `LINK_DEPENDS` on both archives. Do not pass a bare archive in place of the search/link pair: the pinned linker can interpret it as the output name. Follow [the clean suite build](suite-build.md) for the exact source pins and workflow.
 
 The host check compiles selected core routines with GCC and checks renderer-contract behavior:
 
@@ -57,60 +45,17 @@ Text and widget clipping is against the active viewport; the library does not pa
 
 ## Optional Zeal suite preset
 
-The suite preset is a separate static archive (`zeal_ui_suite.lib`) and header (`zeal_ui_suite.h`). An application opts in by including the suite header, linking both archives, and passing `&zui_suite_theme` to `zui_init`:
+The suite preset is a separate static archive (`zeal_ui_suite.lib`) and header (`zeal_ui_suite.h`). The editors include that header, link both archives, and pass `&zui_suite_theme` as the second argument to `zui_init`. Initialization selects a viewport layout but **does not** set the graphics mode or upload the preset palette. The core and native demos never select the preset implicitly.
 
-```c
-#include "zeal_ui_suite.h"
-/* link zeal_ui.lib and zeal_ui_suite.lib */
-zui_init(&ui, &zui_suite_theme, &renderer, target,
-         width, height, row, sizeof row);
-```
+## Working SDCC examples
 
-The core and native demos do not select the suite preset implicitly. The standalone demo’s theme and RGB565 colors in `preview/main.c` are custom demonstration styling, not evidence of the preset’s appearance. The preset and demo theme are distinct objects; only explicitly passing `zui_suite_theme` opts into suite styling.
+Both examples are build targets from the same [complete source](../preview/main.c), not host-only snippets or placeholder callbacks. `zuimin` uses only core drawing, labels and a button; `zuidemo` adds a dropdown, field, dialog, swatches and a clipped cursor. The difference is controlled by `ZUI_MINIMAL` in CMake. Use the source and the matching `.map` files in `build/` to see what actually links.
 
-## Minimal integration example
-
-This example follows the actual public structures and `zui_init`/`zui_fill` signatures. The callbacks here are placeholders for application code that must implement real target storage, stride and banking; they are not a complete VideoBoard driver.
-
-```c
-#include <stdint.h>
-#include "zeal_ui.h"
-
-static uint8_t row[256];
-static const uint8_t glyphs[] = { 0x1f, 0x11, 0x0e }; /* three columns */
-static const zui_layout layouts[] = {
-    {256, 240,
-     {0,0,256,11}, {24,12,160,160}, {0,12,24,160}, {184,12,72,160},
-     {0,172,256,60}, {0,232,256,8}, {16,38,224,154}}
-};
-static const zui_theme theme = {
-    {249,250,251,252,253,254},
-    {0x0843,0x3a28,0x858e,0xffff,0xff00,0xf880},
-    {glyphs, 'A','A','A', 3,5,5, ZUI_FONT_COLUMNS},
-    layouts, 1
-};
-static void app_fill(void *target, uint16_t x, uint16_t y,
-                     uint16_t w, uint16_t h, uint8_t color) {
-    /* Application: clip/check and fill using its target, stride and banking. */
-}
-static void app_write(void *target, uint16_t x, uint16_t y,
-                      const uint8_t *pixels, uint16_t count) {
-    /* Application: write indexed pixels using its target, stride and banking. */
-}
-static const zui_renderer renderer = { app_fill, app_write, 0 };
-
-int draw_workspace(void *target) {
-    zui ui;
-    if (!zui_init(&ui, &theme, &renderer, target,
-                  256, 240, row, sizeof row)) return 0;
-    zui_fill(&ui, (zui_rect){0, 0, 256, 240}, theme.index[ZUI_BG]);
-    zui_button(&ui, (zui_rect){4, 11, 76, 24}, "A", 1);
-    return 1;
-}
-```
-
-In production, make the theme's font character range and glyph bytes cover all labels being drawn, and write callbacks so UI clipping and target limits agree. Use the `zui_pointer8` API only when the app can store and restore the covered pixels with its own target/banking operations. The caller manages visibility, hides at the same coordinates before changing covered content, and supplies the required save block and callback.
+1. Start with `span`, `fill` and `transfer`: the example computes an address using the active stride and splits spans that cross a 16 KiB boundary. The program restores the mapped page before leaving `transfer`.
+2. Read `theme`, `layouts` and `set_mode`: the demo supplies its own colors and layouts, shares the standalone glyph data without linking the suite preset, and initializes a context for the selected mode. Keep the roles in the palette slots listed in `theme.index`.
+3. Read `paint` and `paint_dialog`: `zui_menu_rect` computes the same row geometry that can be used for redraw or hit tests; `zui_menu_row` owns the highlight and optional shortcut/check label. The app owns the current selection. Use `zui_field_title` and `zui_field` together to indicate focus. Draw dialog actions with `zui_button`; the app owns their meanings and key bindings.
+4. Read `main` and `edge_pointer`: edit a draft string and commit it only on Enter. On cancel, the committed value is unchanged. A cursor must be hidden at the same coordinates before repainting or moving. Restore display, palette and keyboard state before returning to ZShell.
 
 ## Native demo
 
-The CMake standalone build produces `zuidemo.bin` and `zuimin.bin`. The demo owns mode selection, renderer banking/stride, palette setup/restoration, keyboard input and ZShell return. `M` switches modes, `F10` opens the menu, `Enter` opens its dialog, `Esc` dismisses, `R` toggles the edge marker and `Q` returns. The minimal demo excludes the optional interactive widgets and cursor. Neither demo links or initializes the suite preset; both define a local custom theme in `preview/main.c`.
+The CMake standalone build produces `zuidemo.bin` and `zuimin.bin`. The demo owns mode selection, renderer banking/stride, palette setup/restoration, keyboard input and ZShell return. `M` switches modes, `F10` opens the menu, Up/Down selects an item, Enter activates it, and Esc cancels. In Edit Path, type a short path, use Backspace to edit and Enter to keep the demo value in memory; it never writes files. `R` toggles the clipped cursor outside the field and `Q` returns to ZShell. The minimal demo excludes the optional interactive widgets and cursor. Neither demo links or initializes the suite preset; both define a local custom theme in `preview/main.c`.

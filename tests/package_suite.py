@@ -43,7 +43,8 @@ def main():
 Tilemap: suite.ztme is the original demo.ztme; keep demo.zts and demo.ztp
 next to it so the editor can resolve both links.
 Font: choose Current VRAM Font, or open arcade16.zts as 1bpp with its
-same-name palette. arcade16.txt is the editable starter source.\nFor sprite/tilemap use A (Save As) to leave the sample files unchanged.\nAll editors support F10 menus and Q to quit. Esc dismisses dialogs.\nDemo: M changes mode, F10 then Enter opens the dialog, Esc dismisses,\nR toggles the clipped cursor, and Q returns to ZShell.\n\nBack up original artwork. Leave ample space for saves and backups.\nDo not retry over a partial file. Use a new filename for recovery.\nThe pinned ROM can leave a partial file on a full TF; use private media\nfor tests. Manual physical display, keyboard and mouse are not verified.\n'''}
+same-name palette. arcade16.txt is the editable starter source.\nFor sprite/tilemap use A (Save As) to leave the sample files unchanged.\nAll editors support F10 menus and Q to quit. Esc dismisses dialogs.\nDemo: M changes mode; F10 opens the menu, Up/Down selects, Enter activates.
+Edit Path accepts text without writing any file. Esc cancels,\nR toggles the clipped cursor, and Q returns to ZShell.\n\nBack up original artwork. Leave ample space for saves and backups.\nDo not retry over a partial file. Use a new filename for recovery.\nThe pinned ROM can leave a partial file on a full TF; use private media\nfor tests. Manual physical display, keyboard and mouse are not verified.\n'''}
         with zipfile.ZipFile(args.zip,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
             for name,data in sorted(entries.items()):
                 info=zipfile.ZipInfo(name,(2026,12,25,0,0,0))
