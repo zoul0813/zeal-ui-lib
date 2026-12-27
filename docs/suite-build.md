@@ -2,14 +2,16 @@
 
 ## Software Collection setup
 
-Install Zeal OS and the VideoBoard SDK in stock ZDE. Use `zde --no-tty deps install zui` with a catalog that includes the matching SDK. The
-unpublished review entry is in
-[`retro-lab/Zeal-Software-Collection`](https://tmaster.local:13443/retro-lab/Zeal-Software-Collection/src/branch/feature/LAB-84-zui-catalog).
-For review, use disposable ZDE state. From a Collection clone checked out at
-the **exact review revision in the delivery record**, copy `collection.yml`
-into that installation's user-state directory (where ZDE keeps `deps.env`).
-Do not run `zde update` afterwards: it fetches the public catalog instead.
-The installer must be able to fetch the catalog's pinned library URL.
+Install Zeal OS and the VideoBoard SDK in stock ZDE. Check
+[`collection.yml` in the Software Collection](https://tmaster.local:13443/retro-lab/Zeal-Software-Collection/src/collection.yml)
+for the `zui` entry and compare its SDK revision with the editor's `UI-PIN`.
+
+If the default catalog does not have the matching entry, use the LAN review
+catalog in disposable ZDE state. Check out the Collection at
+`f50cd6425411af175fac5bab7bcdee8f61e87899` and copy `collection.yml` into the
+ZDE user-state directory where `deps.env` lives. Skip `zde update` while using
+this catalog because it fetches the public catalog. The installer needs access
+to the library URL in the selected catalog.
 
 ```sh
 zde --no-tty deps install zui
@@ -25,9 +27,9 @@ consumers use the core alone (see [guide](guide.md#build-and-link)).
 
 For an individual editor, run `zde --no-tty cmake` in its clean checkout.
 To build the complete suite, use fresh sibling checkouts `library`, `sprite`,
-`tilemap` and `font` at the exact delivery heads. Match the catalog's SDK pin,
-the checked-out library revision and all three `UI-PIN` files. From the parent
-workspace, with ZUI already installed as above:
+`tilemap` and `font`. Use the editors' default branches and check out the
+library at the SDK revision named in the catalog and all three `UI-PIN`
+files. From the parent workspace, with ZUI already installed as above:
 
 ```sh
 sh library/tools/build-suite.sh library sprite tilemap font
