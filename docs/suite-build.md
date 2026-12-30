@@ -17,8 +17,9 @@ zde --no-tty deps install zui
 zde --no-tty exec sh -ec 'test -s "$ZUI_PATH/cmake/zui-config.cmake" && test -s "$ZUI_PATH/lib/zeal_ui_suite.lib"'
 ```
 
-ZDE automatically exports `ZUI_PATH`. All editors discover the SDK with
-`zos_use(zui)` and `find_package(ZUI CONFIG REQUIRED COMPONENTS SuiteTheme Dropdown)`.
+ZDE automatically exports `ZUI_PATH`. The sprite, tilemap, and font editors
+discover the SDK with `zos_use(zui)` and
+`find_package(ZUI CONFIG REQUIRED COMPONENTS SuiteTheme Dropdown Forms)`.
 There is no source copy or configure-time dependency fetch. Custom-theme
 consumers use the core alone (see [guide](guide.md#build-and-link)).
 
@@ -42,8 +43,8 @@ zde --no-tty exec sh -ec '
 '
 ```
 
-The editors require the `SuiteTheme` and `Dropdown` SDK components. Update
-the Collection entry when releasing a new SDK.
+The editors require the `SuiteTheme`, `Dropdown`, and `Forms` SDK components.
+Update the Collection entry when releasing a new SDK.
 
 ### Build a published revision
 

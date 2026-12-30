@@ -39,7 +39,29 @@ enum { ZUI_FORM_KEEP, ZUI_FORM_FIELD_CHANGED, ZUI_FORM_REDRAW,
  * input mapping, storage, validation, and when to paint. */
 void zui_form_draw(const zui *, const zui_form *, const zui_form_state *);
 void zui_form_draw_field(const zui *, const zui_form *, const zui_form_state *, uint8_t index);
+void zui_form_draw_focus(const zui *, const zui_form *, const zui_form_state *, uint8_t previous);
+/* Returns the field index at a viewport position or form->count on a miss. */
+uint8_t zui_form_field_at(const zui_form *, int16_t x, int16_t y);
 uint8_t zui_form_key(const zui_form *, zui_form_state *, uint8_t key, char typed);
+
+/* Text-only forms can link the dialog and field routines without choice-list controls. */
+typedef struct {
+    const char *label;
+    char *text;
+    uint16_t capacity;
+} zui_text_field;
+
+typedef struct {
+    zui_rect area;
+    const char *title;
+    const zui_text_field *fields;
+    uint8_t count;
+} zui_text_form;
+
+void zui_text_form_draw(const zui *, const zui_text_form *, uint8_t focus);
+void zui_text_form_draw_field(const zui *, const zui_text_form *, uint8_t index,
+                              uint8_t focused, uint8_t caption);
+uint8_t zui_text_form_edit(char *text, uint16_t capacity, uint8_t key, char typed);
 
 /* Initialize in place, then use the regular zui_form_* functions on form. */
 typedef struct {

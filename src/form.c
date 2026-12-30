@@ -9,17 +9,28 @@ static uint8_t visible_options(const zui_form *form) {
     return rows > MAX_OPTIONS ? MAX_OPTIONS : rows;
 }
 
+static uint8_t field_rows(const zui_form_field *field) {
+    return field->kind == ZUI_FORM_RADIO && field->choice_count ? field->choice_count : 1;
+}
+
 static void field_area(const zui_form *form, uint8_t index, zui_rect *out) {
     out->x = form->area.x + INSET;
     out->y = form->area.y + TOP;
     out->w = form->area.w - 2 * INSET;
     out->h = ROW;
-    for (uint8_t i = 0; i < index; ++i) {
-        const zui_form_field *field = &form->fields[i];
-        out->y += 2 * ROW;
-        if (field->kind == ZUI_FORM_RADIO && field->choice_count)
-            out->y += (field->choice_count - 1) * ROW;
+    for (uint8_t i = 0; i < index; ++i)
+        out->y += (1 + field_rows(&form->fields[i])) * ROW;
+}
+
+uint8_t zui_form_field_at(const zui_form *form, int16_t x, int16_t y) {
+    for (uint8_t i = 0; i < form->count; ++i) {
+        zui_rect area;
+        field_area(form, i, &area);
+        area.y -= 9;
+        area.h = field_rows(&form->fields[i]) * ROW + 9;
+        if (zui_hit(area, x, y)) return i;
     }
+    return form->count;
 }
 
 static void draw_choices(const zui *ui, const zui_form *form, const zui_form_state *state,
@@ -82,6 +93,13 @@ void zui_form_draw_field(const zui *ui, const zui_form *form, const zui_form_sta
     else draw_field(ui, form, state, index, 0);
 }
 
+void zui_form_draw_focus(const zui *ui, const zui_form *form, const zui_form_state *state,
+                         uint8_t previous) {
+    if (previous == state->focus) return;
+    if (previous < form->count) draw_field(ui, form, state, previous, 1);
+    if (state->focus < form->count) draw_field(ui, form, state, state->focus, 1);
+}
+
 void zui_form_draw(const zui *ui, const zui_form *form, const zui_form_state *state) {
     const uint8_t *color = ui->theme->index;
     zui_rect area;
@@ -92,17 +110,6 @@ void zui_form_draw(const zui *ui, const zui_form *form, const zui_form_state *st
         zui_label(ui, form->area.x + INSET, form->area.y + form->area.h - BOTTOM,
                   form->hint, color[ZUI_WHITE], color[ZUI_PANEL]);
     if (state->expanded) draw_choices(ui, form, state, &form->fields[state->focus]);
-}
-
-static uint8_t text_key(const zui_form_field *field, uint8_t key, char typed) {
-    uint16_t length = strlen(field->text);
-    if (key == ZUI_FORM_CLEAR && length) field->text[0] = 0;
-    else if (key == ZUI_FORM_BACKSPACE && length) field->text[length - 1] = 0;
-    else if (key == ZUI_FORM_TYPE && typed >= 32 && typed <= 126 && length + 1 < field->capacity) {
-        field->text[length] = typed;
-        field->text[length + 1] = 0;
-    } else return ZUI_FORM_KEEP;
-    return ZUI_FORM_FIELD_CHANGED;
 }
 
 static uint8_t select_key(const zui_form *form, zui_form_state *state,
@@ -147,7 +154,8 @@ uint8_t zui_form_key(const zui_form *form, zui_form_state *state, uint8_t key, c
     case ZUI_FORM_ESCAPE: return ZUI_FORM_CANCEL;
     case ZUI_FORM_ENTER: return ZUI_FORM_ACCEPT;
     }
-    if (field->kind == ZUI_FORM_TEXT) return text_key(field, key, typed);
+    if (field->kind == ZUI_FORM_TEXT)
+        return zui_text_form_edit(field->text, field->capacity, key, typed);
     if (field->kind == ZUI_FORM_CHECKBOX && key == ZUI_FORM_TOGGLE) {
         *field->value = !*field->value;
         return ZUI_FORM_FIELD_CHANGED;

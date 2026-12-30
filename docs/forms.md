@@ -15,6 +15,12 @@ Initialize the form state to zero before drawing. Use Tab and Shift-Tab for focu
 
 Pass semantic events to `zui_form_key`. A field change can be painted with `zui_form_draw_field`, and a focus change or closing a select list uses `zui_form_draw`. You can drain a batch of keys before painting. For an app that offers cancellation, use draft values so accepting the form is the point where changes are applied.
 
+For text fields, `zui_form_draw_focus` redraws just the old and new focused fields and their captions. Use `zui_form_field_at` to map a pointer position to a field index.
+
+An app that only has text fields can use `zui_text_form` with `zui_text_form_draw`,
+`zui_text_form_draw_field`, and `zui_text_form_edit`. These entry points keep
+choice-list code out of the linked binary.
+
 ## Open and save paths
 
 `zui_path_dialog_init` fills in a one-field Open or Save form. The filename buffer retains the case of the characters sent to the form, and the app decides how to resolve paths and handle overwrite confirmation. Use `zui_text_dialog_init` for other one-field dialogs.

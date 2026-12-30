@@ -16,6 +16,11 @@ int main(void) {
     zui_form_state state = {0};
     zui_text_dialog path_dialog;
 
+    assert(zui_form_field_at(&form, 19, 40) == 0);
+    assert(zui_form_field_at(&form, 19, 117) == 2);
+    assert(zui_form_field_at(&form, 18, 40) == form.count);
+    assert(zui_form_field_at(&form, 19, 62) == form.count);
+
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'A') == ZUI_FORM_FIELD_CHANGED);
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'a') == ZUI_FORM_FIELD_CHANGED);
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'e') == ZUI_FORM_FIELD_CHANGED);
