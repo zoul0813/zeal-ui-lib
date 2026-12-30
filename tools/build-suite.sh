@@ -9,11 +9,6 @@ for name do
     [ ! -e "$name/build" ] && [ ! -e "$name/zui" ] || { echo "Use a fresh checkout: $name" >&2; exit 1; }
 done
 lib=$1; shift
-rev=$(git -C "$lib" rev-parse HEAD)
-for app do
-    pin=$(cat "$app/UI-PIN")
-    [ "$pin" = "$rev" ] || { echo "$app: expected library $pin, checked out $rev" >&2; exit 1; }
-done
 zde --no-tty exec sh -ec '
     cd /src
     lib=$1; shift

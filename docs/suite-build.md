@@ -2,12 +2,12 @@
 
 ## Software Collection setup
 
-Install Zeal OS and the VideoBoard SDK in stock ZDE. Check
+Install Zeal OS and the VideoBoard SDK in stock ZDE. The `zui` entry in
 [`collection.yml` in the Software Collection](https://tmaster.local:13443/retro-lab/Zeal-Software-Collection/src/collection.yml)
-for the `zui` entry and compare its SDK revision with the editor's `UI-PIN`.
+specifies which ZUI SDK revision ZDE installs.
 
-If the default catalog does not have the matching entry, use the LAN
-Collection revision that matches the editors’ `UI-PIN`. Copy its
+If the default catalog lacks a `zui` entry, use the LAN Collection branch
+`feature/LAB-84-zui-catalog`. Copy its
 `collection.yml` into the ZDE user-state directory where `deps.env` lives.
 Skip `zde update` while using this catalog because it fetches the public
 catalog. The installer needs access to the library URL in the selected catalog.
@@ -42,16 +42,16 @@ zde --no-tty exec sh -ec '
 '
 ```
 
-The shared dropdown requires the `Dropdown` SDK component. Update the
-Collection entry and the editors' pins together when releasing that SDK.
+The editors require the `SuiteTheme` and `Dropdown` SDK components. Update
+the Collection entry when releasing a new SDK.
 
 ### Build a published revision
 
 For an individual editor, run `zde --no-tty cmake` in its clean checkout.
 To build the complete suite, use fresh sibling checkouts `library`, `sprite`,
-`tilemap` and `font`. Use the editors' default branches and check out the
-library at the SDK revision named in the catalog and all three `UI-PIN`
-files. From the parent workspace, with ZUI already installed as above:
+`tilemap` and `font`. The helper uses the installed SDK for all four
+checkouts and takes the standalone example sources from `library/examples/`.
+From the parent workspace, with ZUI already installed as above:
 
 ```sh
 sh library/tools/build-suite.sh library sprite tilemap font
