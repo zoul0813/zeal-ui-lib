@@ -3,8 +3,9 @@
 uint8_t zui_dropdown_tab_at(const zui_dropdown_bar *bar, int16_t x, int16_t y)
 {
     const zui_rect *header = &bar->ui->layout->header;
+    /* Include the divider below the tab labels. Menu rows start one pixel later. */
     if (x >= 0 && x < (int16_t)bar->ui->layout->width &&
-        y >= header->y && y - header->y < header->h) {
+        y >= header->y && y - header->y <= header->h) {
         for (uint8_t i = 0; i < bar->count; ++i) {
             const zui_dropdown_tab *tab = bar->tabs + i;
             if ((uint16_t)(x - tab->x) < tab->width) return i;

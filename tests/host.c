@@ -59,6 +59,7 @@ static void check_dropdown(zui *ui, struct bitmap *b)
     zui_fill(ui, (zui_rect){0, 0, b->w, b->h}, 9);
     zui_dropdown_tabs(&bar);
     assert(zui_dropdown_tab_at(&bar, 5, 1) == 0);
+    assert(zui_dropdown_tab_at(&bar, 5, 11) == 0);
     assert(zui_dropdown_tab_at(&bar, 5, 12) == ZUI_MENU_CLOSED);
     zui_dropdown_open(&bar, &menu, 0);
     assert(pixel(b, 5, 13) == ui->theme->index[ZUI_ACCENT]);
@@ -71,7 +72,7 @@ static void check_dropdown(zui *ui, struct bitmap *b)
     assert(restores == 1 && pixel(b, 5, 25) == 9);
 
     zui_dropdown_open(&bar, &menu, 0);
-    assert(zui_dropdown_click(&bar, &menu, b->w-1, 1) == ZUI_MENU_OPEN);
+    assert(zui_dropdown_click(&bar, &menu, b->w-1, 11) == ZUI_MENU_OPEN);
     assert(menu.tab == 1 && menu.row == 0);
     assert(restores == 2 && pixel(b, 5, 13) == 9);
     assert(menu.area.x + menu.area.w == b->w);
@@ -126,6 +127,12 @@ int main(void)
         zui_pointer8(&ui, b.w-3, b.h-3, 0, backup, cursor_io);
         assert(pixel(&b,b.w-3,b.h-3) == 9 && pixel(&b,b.w-1,b.h-1) == 9);
         zui_pointer8(&ui, b.w, b.h, 1, backup, cursor_io);
+        zui_fill(&ui, (zui_rect){20,20,8,8}, 9);
+        zui_pointer8(&ui, 20, 20, 1, backup, cursor_io);
+        assert(pixel(&b,21,22) == 3 && pixel(&b,24,26) == 3);
+        assert(pixel(&b,20,27) == 9 && pixel(&b,24,27) == 0);
+        zui_pointer8(&ui, 20, 20, 0, backup, cursor_io);
+        assert(pixel(&b,24,27) == 9);
         check_dropdown(&ui, &b);
         for (unsigned y = 0; y < b.h; ++y)
             for (unsigned x = b.w; x < b.stride; ++x) assert(pixel(&b,x,y) == 0);

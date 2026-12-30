@@ -1,10 +1,24 @@
 #include "zeal_ui.h"
 #include <string.h>
 
+/* Arrow silhouette and light interior. The hotspot is the upper-left tip. */
+static const uint8_t arrow[][2] = {
+    {0x80, 0x00}, {0xc0, 0x00}, {0xe0, 0x40}, {0xf0, 0x60},
+    {0xf8, 0x70}, {0xf8, 0x40}, {0xdc, 0x08}, {0x0c, 0x00}
+};
+
+static void cursor_row(uint8_t *row, uint8_t w, uint8_t y, const uint8_t *colors)
+{
+    uint8_t mask = 0x80;
+    for (uint8_t x = 0; x < w; ++x, mask >>= 1)
+        if (arrow[y][0] & mask)
+            row[x] = colors[arrow[y][1] & mask ? ZUI_WHITE : ZUI_BG];
+}
+
 void zui_pointer8(const zui *ui, uint16_t x, uint16_t y, uint8_t show,
                   uint8_t backing[64], zui_cursor_io transfer)
 {
-    uint8_t i, j, w, h;
+    uint8_t j, w, h;
     uint8_t *row;
     const uint8_t *c = ui->theme->index;
     if (!transfer || x >= ui->layout->width || y >= ui->layout->height) return;
@@ -22,8 +36,7 @@ void zui_pointer8(const zui *ui, uint16_t x, uint16_t y, uint8_t show,
         uint8_t small[8];
         for (j=0; j<h; ++j) {
             memcpy(small,backing+(j<<3),w);
-            for (i=0; i<w && i<=j; ++i)
-                small[i]=c[!i || i==j || j==7 ? ZUI_BG : ZUI_WHITE];
+            cursor_row(small,w,j,c);
             transfer(ui->target,x,y+j,w,1,small,1);
         }
         return;
@@ -31,9 +44,7 @@ void zui_pointer8(const zui *ui, uint16_t x, uint16_t y, uint8_t show,
     row = ui->row;
     memcpy(row,backing,h << 3);
     for (j=0; j<h; ++j) {
-        row[0] = c[ZUI_BG];
-        for (i=1; i<w && i<j; ++i) row[i] = c[j==7 ? ZUI_BG : ZUI_WHITE];
-        if (j<w) row[j] = c[ZUI_BG];
+        cursor_row(row,w,j,c);
         row += 8;
     }
     transfer(ui->target,x,y,w,h,ui->row,1);
