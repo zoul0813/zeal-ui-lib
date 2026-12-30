@@ -8,6 +8,7 @@ The core archive is independent of the optional Zeal editor-suite theme. You cho
 
 - [`include/zeal_ui.h`](include/zeal_ui.h): public core API, theme/font/layout and renderer structures.
 - [`include/zeal_ui_suite.h`](include/zeal_ui_suite.h): opt-in suite theme declaration.
+- [Dialog forms](docs/forms.md) covers Open and Save path dialogs, text, checkboxes, radio choices, and select lists.
 - [`docs/guide.md`](docs/guide.md): integration, rendering contract and application responsibilities.
 - [`docs/screenshots.md`](docs/screenshots.md): native preview screenshots and provenance.
 - [`examples/`](examples/): standalone native demo; its colors and font are custom demo styling, not the suite preset.
