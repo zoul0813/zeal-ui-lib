@@ -32,11 +32,65 @@ static uint8_t pixel(const struct bitmap *b, uint16_t x, uint16_t y)
 {
     return b->data[y * (size_t)b->stride + x];
 }
+
+static zui *menu_ui;
+static unsigned restores;
+static void restore(const zui_rect *r)
+{
+    ++restores;
+    zui_fill(menu_ui, *r, 9);
+}
+
+static void item(uint8_t index, zui_dropdown_item *out)
+{
+    static const zui_dropdown_item items[] = {
+        {"A", NULL, 17, 0}, {"AA", NULL, 42, 0}, {"AAA", "A", 90, 1}
+    };
+    *out = items[index];
+}
+
+static void check_dropdown(zui *ui, struct bitmap *b)
+{
+    const zui_dropdown_tab tabs[] = {{"A", 5, 12, 0, 2}, {"A", b->w-12, 12, 2, 1}};
+    const zui_dropdown_bar bar = {ui, tabs, item, restore, 2, 20};
+    zui_dropdown menu;
+    menu_ui = ui;
+    restores = 0;
+    zui_fill(ui, (zui_rect){0, 0, b->w, b->h}, 9);
+    zui_dropdown_tabs(&bar);
+    assert(zui_dropdown_tab_at(&bar, 5, 1) == 0);
+    assert(zui_dropdown_tab_at(&bar, 5, 12) == ZUI_MENU_CLOSED);
+    zui_dropdown_open(&bar, &menu, 0);
+    assert(pixel(b, 5, 13) == ui->theme->index[ZUI_ACCENT]);
+    assert(zui_dropdown_key(&bar, &menu, ZUI_MENU_UP) == ZUI_MENU_OPEN);
+    assert(restores == 0 && menu.row == 1);
+    assert(pixel(b, 5, 13) == ui->theme->index[ZUI_EDGE]);
+    assert(pixel(b, 5, 25) == ui->theme->index[ZUI_ACCENT]);
+    assert(pixel(b, 5, 37) == 9);
+    assert(zui_dropdown_key(&bar, &menu, ZUI_MENU_ACCEPT) == 42);
+    assert(restores == 1 && pixel(b, 5, 25) == 9);
+
+    zui_dropdown_open(&bar, &menu, 0);
+    assert(zui_dropdown_click(&bar, &menu, b->w-1, 1) == ZUI_MENU_OPEN);
+    assert(menu.tab == 1 && menu.row == 0);
+    assert(restores == 2 && pixel(b, 5, 13) == 9);
+    assert(menu.area.x + menu.area.w == b->w);
+    assert(zui_dropdown_click(&bar, &menu, b->w-1, 13) == 90);
+    assert(restores == 3 && pixel(b, b->w-1, 13) == 9);
+
+    zui_dropdown_open(&bar, &menu, 0);
+    assert(zui_dropdown_key(&bar, &menu, ZUI_MENU_LEFT) == ZUI_MENU_OPEN);
+    assert(menu.tab == 1);
+    assert(zui_dropdown_click(&bar, &menu, 0, 50) == ZUI_MENU_CLOSED);
+    assert(restores == 5);
+}
+
 int main(void)
 {
     static const zui_renderer renderer = { fill, write, NULL };
     static const uint8_t columns[] = { 3, 2 };
-    static const zui_layout layouts[] = {{.width=256,.height=240}, {.width=320,.height=200}};
+    static const zui_layout layouts[] = {{.width=256,.height=240,.header={0,0,256,11}},
+                                         {.width=320,.height=200,.header={0,0,320,11}}};
     static const zui_theme theme = {
         .index = {0, 1, 2, 3, 4, 5},
         .font = { columns, 'A', 'A', 'A', 2, 2, 3, ZUI_FONT_COLUMNS }, .layouts = layouts, .layout_count = 2
@@ -72,6 +126,7 @@ int main(void)
         zui_pointer8(&ui, b.w-3, b.h-3, 0, backup, cursor_io);
         assert(pixel(&b,b.w-3,b.h-3) == 9 && pixel(&b,b.w-1,b.h-1) == 9);
         zui_pointer8(&ui, b.w, b.h, 1, backup, cursor_io);
+        check_dropdown(&ui, &b);
         for (unsigned y = 0; y < b.h; ++y)
             for (unsigned x = b.w; x < b.stride; ++x) assert(pixel(&b,x,y) == 0);
     }

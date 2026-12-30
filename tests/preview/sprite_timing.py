@@ -33,9 +33,9 @@ def timing(root, depth, pointer=False):
         commands = ['run 8000000',ready]
         stops = []
         if pointer:
-            commands += ['until _pointer 100000000',ready]  # warm: draw before moving
+            commands += ['until _zui_pointer8 100000000',ready]  # warm: draw before moving
             for _ in range(3):
-                commands.append('until _pointer 100000000')
+                commands.append('until _zui_pointer8 100000000')
                 stops.append(('pointer',len(commands)))
                 commands.append(ready)
         else:

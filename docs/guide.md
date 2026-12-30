@@ -65,6 +65,14 @@ Text and widget clipping is against the active viewport; the library does not pa
 
 The suite preset is a separate static archive (`zeal_ui_suite.lib`) and header (`zeal_ui_suite.h`). The editors include that header, link both archives, and pass `&zui_suite_theme` as the second argument to `zui_init`. Initialization selects a viewport layout but **does not** set the graphics mode or upload the preset palette. The core and native demos never select the preset implicitly.
 
+## Shared dropdowns and mouse input
+
+Declare the tabs and their item ranges in a `zui_dropdown_bar`. The item callback supplies a label, a command ID from 0 to 253, and optional shortcut and checked state. Call `zui_dropdown_tabs` when painting the workspace and `zui_dropdown_open` to open a tab. Keep one `zui_dropdown` per open menu.
+
+Pass navigation events to `zui_dropdown_key` and pointer clicks to `zui_dropdown_click`. The library fits the dropdown to the viewport, wraps tab and row navigation, and repaints the old and new highlighted rows. Handle returned command IDs in the app. `ZUI_MENU_OPEN` keeps the menu active and `ZUI_MENU_CLOSED` dismisses it. The restore callback receives the exposed workspace rectangle on tab switch or close. Render the underlying document from current state within that area.
+
+On ZealOS, include `zeal_ui_mouse.h` for the shared `#MOUS` adapter. Supply a cursor transfer callback for the same framebuffer as the renderer. Poll for movement and button changes in the app input loop. Hide the cursor before keyboard-triggered drawing and show it after handling mouse input. Keyboard input remains available when the device is missing.
+
 ## Working SDCC examples
 
 Both examples are build targets from the same [complete source](../examples/main.c), not host-only snippets or placeholder callbacks. `zuimin` uses only core drawing, labels and a button; `zuidemo` adds a dropdown, field, dialog, swatches and a clipped cursor. The difference is controlled by `ZUI_MINIMAL` in CMake. Use the source and the matching `.map` files in the separate example build to see what actually links.

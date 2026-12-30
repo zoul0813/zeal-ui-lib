@@ -60,6 +60,39 @@ void zui_menu_rect(const zui *, zui_rect *out, uint16_t anchor, uint16_t width,
 void zui_menu_row(const zui *, zui_rect, const char *label, const char *shortcut,
                   uint8_t checked, uint8_t selected);
 void zui_menu_tab(const zui *, zui_rect, const char *label, uint8_t selected);
+
+typedef struct {
+    const char *label;
+    uint16_t x;
+    uint8_t width, first, count;
+} zui_dropdown_tab;
+typedef struct {
+    const char *label, *shortcut;
+    uint8_t command, checked;
+} zui_dropdown_item;
+typedef struct {
+    const zui *ui;
+    const zui_dropdown_tab *tabs;
+    void (*item)(uint8_t index, zui_dropdown_item *out);
+    void (*restore)(const zui_rect *area);
+    uint8_t count, min_width;
+} zui_dropdown_bar;
+typedef struct {
+    uint8_t tab, row;
+    zui_rect area;
+} zui_dropdown;
+enum { ZUI_MENU_LEFT, ZUI_MENU_RIGHT, ZUI_MENU_UP, ZUI_MENU_DOWN,
+       ZUI_MENU_ACCEPT, ZUI_MENU_CANCEL };
+/* Each tab has at least one item. Pass a valid tab index to open; tab_at
+ * returns ZUI_MENU_CLOSED for a miss. Labels are NUL-terminated strings, and shortcuts may be NULL. Command IDs are 0–253.
+ * Key and click take an open dropdown. A result other than ZUI_MENU_OPEN
+ * closes it. The restore callback repaints the workspace area synchronously. */
+enum { ZUI_MENU_CLOSED = 254, ZUI_MENU_OPEN = 255 };
+void zui_dropdown_tabs(const zui_dropdown_bar *);
+uint8_t zui_dropdown_tab_at(const zui_dropdown_bar *, int16_t x, int16_t y);
+void zui_dropdown_open(const zui_dropdown_bar *, zui_dropdown *, uint8_t tab);
+uint8_t zui_dropdown_key(const zui_dropdown_bar *, zui_dropdown *, uint8_t key);
+uint8_t zui_dropdown_click(const zui_dropdown_bar *, zui_dropdown *, int16_t x, int16_t y);
 void zui_field_title(const zui *, int16_t x, int16_t y, const char *, uint8_t focused);
 void zui_selection(const zui *, zui_rect, uint8_t selected);
 void zui_status(const zui *);

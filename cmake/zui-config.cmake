@@ -19,12 +19,13 @@ function(_zui_import target library)
 endfunction()
 
 set(ZUI_SuiteTheme_FOUND FALSE)
+set(ZUI_Dropdown_FOUND TRUE)
 set(ZUI_Forms_FOUND FALSE)
 if(EXISTS "${_zui_root}/include/zeal_ui_form.h")
     set(ZUI_Forms_FOUND TRUE)
 endif()
 foreach(_zui_component IN LISTS ZUI_FIND_COMPONENTS)
-    if(_zui_component STREQUAL "Forms" AND ZUI_Forms_FOUND)
+    if(_zui_component STREQUAL "Dropdown" OR (_zui_component STREQUAL "Forms" AND ZUI_Forms_FOUND))
         continue()
     elseif(_zui_component STREQUAL "SuiteTheme" AND
        EXISTS "${_zui_root}/include/zeal_ui_suite.h" AND
