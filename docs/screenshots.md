@@ -4,12 +4,11 @@ These screenshots show the full 640×480 display, including the borders
 around each 320×200 bitmap. Each pixel of the emulator's 320×240 capture
 is repeated in a 2×2 block to match the display scaling.
 
-## Suite theme demo
+## Dark theme demo
 
-![The suite-themed demo showing buttons, a sample path, a meter, and palette swatches](images/workspace-buttons.png)
+![The dark-themed demo showing buttons, a sample path, a meter, and palette swatches](images/workspace-buttons.png)
 
-[Run the suite example](../examples/README.md#suite-theme-demo) to see the
-same theme used by the editors. The [integration guide](guide.md) shows how
+[Run the full example](../examples/README.md#dark-theme-demo) to try the widgets and forms. The [integration guide](guide.md) shows how
 to initialize a context and draw the first controls.
 
 ![The Demo menu open with Edit Path, Switch Mode, and Options](images/menu.png)

@@ -1,4 +1,4 @@
-#include "zeal_ui_suite.h"
+#include "zeal_ui_dark.h"
 
 static const zui_layout layouts[] = {
     {256,240,{0,0,256,11},{24,12,160,160},{0,12,24,160},{184,12,72,160},
@@ -7,7 +7,7 @@ static const zui_layout layouts[] = {
         {0,172,320,20},{0,192,320,8},{24,23,272,154}}
 };
 
-const zui_theme zui_suite_theme = {
+const zui_theme zui_dark_theme = {
     {250,251,252,253,254,255}, {0x10c5,0x21a9,0x42ae,0xef9e,0x46f7,0xfe67},
     ZUI_FONT5X7, layouts, sizeof(layouts)/sizeof(layouts[0])
 };

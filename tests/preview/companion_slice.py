@@ -51,21 +51,21 @@ v = out/'src'/video
 s = v.read_text()
 if kind == 'tilemap':
     s = s.replace('    static const u16 ui[]={0x10c5,0x21a9,0x42ae,0xef9e,0x46f7,0xfe67};\n', '')
-    s = s.replace('(void *)ui, sizeof(ui)', '(void *)suite.rgb565, sizeof(suite.rgb565)')
+    s = s.replace('(void *)ui, sizeof(ui)', '(void *)preview_theme.rgb565, sizeof(preview_theme.rgb565)')
     s = s.replace('void screen_init(void) {', 'void screen_init(void) {\n    preview_init();')
     s = s[:s.index('// Same font, transposed')] + s[s.index('// Fast path for'):]
     color, rect, span = 'u8', 'rect', 'row(y * 320u + x, data, w);'
     scratch, setup = 'preview_row', 'static uint8_t preview_row[320];'
 else:
     s = s.replace('    static const word theme[] = {0x10c5, 0x21a9, 0x42ae, 0xef9e, 0x46f7, 0xfe67};\n', '')
-    s = s.replace('(void *)theme, sizeof(theme)', '(void *)suite.rgb565, sizeof(suite.rgb565)')
+    s = s.replace('(void *)theme, sizeof(theme)', '(void *)preview_theme.rgb565, sizeof(preview_theme.rgb565)')
     s = s.replace('void video_start(void) {', 'void video_start(void) {\n    preview_init();')
     s = s[:s.index('/* Original 5x7 UI lettering.')] + s[s.index('char *decimal'):]
     color, rect, span = 'byte', 'box', 'span(x, y, data, w);'
     scratch, setup = 'line', ''
 front = font.replace('const byte', 'const uint8_t') + '''
 static const zui_layout layout = {320, 200};
-static const zui_theme suite = {
+static const zui_theme preview_theme = {
     {250,251,252,253,254,255}, {0x10c5,0x21a9,0x42ae,0xef9e,0x46f7,0xfe67},
     {&font[0][0],32,122,'?',5,7,6,ZUI_FONT_COLUMNS}, &layout,1
 };
@@ -84,7 +84,7 @@ static void adapter_write(void *target, uint16_t x, uint16_t y, const uint8_t *d
     {span}
 }}
 static const zui_renderer adapter = {{adapter_fill, adapter_write}};
-static void preview_init(void) {{ zui_init(&ui, &suite, &adapter, 0, 320, 200, {scratch}, 320); }}
+static void preview_init(void) {{ zui_init(&ui, &preview_theme, &adapter, 0, 320, 200, {scratch}, 320); }}
 void {'text' if kind == 'tilemap' else 'label'}(uint16_t x, uint8_t y, const char *s, {color} ink, {color} paper) {{
     zui_label(&ui, x, y, s, ink, paper);
 }}

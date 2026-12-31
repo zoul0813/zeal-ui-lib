@@ -1,9 +1,9 @@
 # Build a UI with ZUI
 
-![The suite-themed ZUI demo with buttons, a path field, a meter, and palette swatches](images/workspace-buttons.png)
+![The dark-themed ZUI demo with buttons, a path field, a meter, and palette swatches](images/workspace-buttons.png)
 
 This guide uses [the native examples](../examples/README.md). `zuidemo.bin`
-uses the same theme as the editors. `zuimin.bin` shows how to supply your own
+uses the built-in dark theme. `zuimin.bin` shows how to supply your own
 colors and layout. Run either from ZShell to see how the code appears on screen.
 
 ZUI draws into a target you provide. Your app sets the video mode, uploads the
@@ -22,15 +22,15 @@ installed, install the SDKs from the Software Collection:
 zde deps install zos zvb zui
 ```
 
-ZDE exports the installed SDK root as `ZUI_PATH`. See [suite build commands](suite-build.md) for the editor apps.
+ZDE exports the installed SDK root as `ZUI_PATH`.
 
 After initializing the Zeal OS CMake toolchain, link the core and the
-suite-theme component used in the first example:
+dark-theme component used in the first example:
 
 ```cmake
 zos_use(zui)
-find_package(ZUI CONFIG REQUIRED COMPONENTS SuiteTheme)
-target_link_libraries(my_app PRIVATE ZUI::Core ZUI::SuiteTheme)
+find_package(ZUI CONFIG REQUIRED COMPONENTS DarkTheme)
+target_link_libraries(my_app PRIVATE ZUI::Core ZUI::DarkTheme)
 ```
 
 For your own theme, use `find_package(ZUI CONFIG REQUIRED)` and link only
@@ -54,14 +54,14 @@ scratch row at least as wide as the viewport. Keep the context, renderer,
 and buffer alive while drawing.
 
 ```c
-#include <zeal_ui_suite.h>
+#include <zeal_ui_dark.h>
 
 static zui ui;
 static uint8_t row[320];
 zui_rect panel = {24, 12, 160, 160};
 zui_rect active = {36, 42, 64, 13};
 
-if (!zui_init(&ui, &zui_suite_theme, &renderer, 0, 320, 200, row, sizeof row))
+if (!zui_init(&ui, &zui_dark_theme, &renderer, 0, 320, 200, row, sizeof row))
     return 1;
 
 const uint8_t *color = ui.theme->index;
@@ -86,7 +86,7 @@ with its [theme definition](../examples/zuimin/main.c), adjust `rgb565`, and
 rebuild. `ZUI_FONT5X7` initializes the font field from the 5×7 asset in
 `ZUI::Core`. Use it with your own palette and layouts, or supply your own
 glyph data and font metrics. Referencing the built-in font does not link
-the suite theme.
+the dark theme.
 
 A `zui_theme` is read-only for the duration of use. It contains:
 
@@ -99,7 +99,7 @@ The renderer must provide both `fill` and `write`; `frame` is optional. `target`
 
 ## Viewport, stride and bitmap modes
 
-The suite demo supports 256×240 in mode 2 and 320×200 in mode 3. Pass the
+The full demo supports 256×240 in mode 2 and 320×200 in mode 3. Pass the
 active bitmap size to `zui_init`. The emulator's 320×240 captures also
 include the monitor border where the viewport is smaller.
 
@@ -137,7 +137,7 @@ On ZealOS, include `zeal_ui_mouse.h` and link `ZUI::Core` for the shared `#MOUS`
 
 ## Open a form
 
-![The Tileset Options form in the suite demo](images/options-form.png)
+![The Tileset Options form in the full demo](images/options-form.png)
 
 Once a menu item can run a command, give it a form to open. The
 [forms guide](forms.md) shows the field descriptors and input loop behind

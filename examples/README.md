@@ -9,9 +9,9 @@ zde deps install zos zvb zui
 zde cmake
 ```
 
-## Suite theme demo
+## Dark theme demo
 
-![ZUI demo with the suite theme, buttons, sample path and palette controls](../docs/images/workspace-buttons.png)
+![ZUI demo with the dark theme, buttons, sample path and palette controls](../docs/images/workspace-buttons.png)
 
 The [zuidemo project](zuidemo/) builds `build/zuidemo.bin`. Copy the binary
 to your TF card. In ZShell, change to that directory and run `./zuidemo.bin`.
@@ -20,7 +20,7 @@ to choose **Edit Path**, **Switch Mode**, or **Options**. Press **Esc** to
 cancel, **M** to switch bitmap modes, or **Q** to quit. Press **R** to see
 how the pointer is clipped at the bottom-right edge.
 
-The [demo source](zuidemo/main.c) passes `&zui_suite_theme` to `zui_init` and
+The [demo source](zuidemo/main.c) passes `&zui_dark_theme` to `zui_init` and
 uploads the preset's palette. Read the [forms guide](../docs/forms.md) to
 see how the dialog controls are declared and connected to the keyboard.
 

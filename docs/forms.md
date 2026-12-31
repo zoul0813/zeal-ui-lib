@@ -8,12 +8,12 @@ Start with the [two examples](../examples/README.md). In `zuidemo.bin`, press
 **F10** and choose **Edit Path** or **Options** to try the forms below. In your
 own project, include `zeal_ui_form.h`, request `Forms` in
 `find_package(ZUI CONFIG REQUIRED COMPONENTS Forms)`, and link `ZUI::Core`.
-Add `SuiteTheme` to
-the component list and link `ZUI::SuiteTheme` if you use the suite theme.
+Add `DarkTheme` to
+the component list and link `ZUI::DarkTheme` if you use the dark theme.
 
 ## Start with a path field
 
-![The suite-themed Edit Sample Path dialog with sample.zts in its focused field](images/dialog.png)
+![The dark-themed Edit Sample Path dialog with sample.zts in its focused field](images/dialog.png)
 
 Use `zui_path_dialog_init` to set up a one-field dialog. This is the setup
 used by the demo. `ui` is the [initialized UI context](guide.md#draw-your-first-controls).

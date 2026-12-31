@@ -8,7 +8,7 @@
 #include <zvb_hardware.h>
 #include "zeal_ui.h"
 #include "zeal_ui_form.h"
-#include "zeal_ui_suite.h"
+#include "zeal_ui_dark.h"
 
 static const __sfr __banked __at(0xf0) read_page;
 static __sfr __at(0xf0) page0;
@@ -145,7 +145,7 @@ static void paint(void) {
     zui_status(&ui);
     zui_rect tab = {4, 0, 66, 11};
     zui_menu_tab(&ui, tab, "DEMO", demo_state == MENU);
-    zui_label(&ui, 80, 2, "ZEAL UI SUITE", c[ZUI_ACCENT], c[ZUI_PANEL]);
+    zui_label(&ui, 80, 2, "ZEAL UI DEMO", c[ZUI_ACCENT], c[ZUI_PANEL]);
     paint_controls(&l->canvas, c);
     paint_palette(&l->side, c);
     zui_label(&ui, 4, l->status.y, "F10 MENU  M MODE  R CURSOR  Q QUIT", c[ZUI_WHITE], c[ZUI_PANEL]);
@@ -211,10 +211,10 @@ static void set_mode(void) {
     stride = narrow ? 256 : 320;
     gfx_enable_screen(0);
     gfx_initialize(narrow ? ZVB_CTRL_VID_MODE_BITMAP_256_MODE : ZVB_CTRL_VID_MODE_BITMAP_320_MODE, &gfx);
-    zui_init(&ui, &zui_suite_theme, &renderer, 0, stride, narrow ? 240 : 200, row, sizeof(row));
+    zui_init(&ui, &zui_dark_theme, &renderer, 0, stride, narrow ? 240 : 200, row, sizeof(row));
     transfer(BITMAP+3,16383,&border,1,1);
-    transfer(VIDEO, VID_MEM_PALETTE_OFFSET + zui_suite_theme.index[ZUI_BG]*2,
-             (void *)zui_suite_theme.rgb565, sizeof(zui_suite_theme.rgb565), 1);
+    transfer(VIDEO, VID_MEM_PALETTE_OFFSET + zui_dark_theme.index[ZUI_BG]*2,
+             (void *)zui_dark_theme.rgb565, sizeof(zui_dark_theme.rgb565), 1);
     transfer(VIDEO, VID_MEM_PALETTE_OFFSET + border*2, &border_rgb, sizeof(border_rgb), 1);
     paint();
     gfx_enable_screen(1);
