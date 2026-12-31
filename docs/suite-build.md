@@ -2,15 +2,11 @@
 
 ## Software Collection setup
 
-Install Zeal OS and the VideoBoard SDK in stock ZDE. The `zui` entry in
-[`collection.yml` in the Software Collection](https://tmaster.local:13443/retro-lab/Zeal-Software-Collection/src/collection.yml)
-specifies which ZUI SDK revision ZDE installs.
+Install Zeal OS and the VideoBoard SDK in ZDE. If your Software Collection
+provides `zui`, its catalog specifies which SDK revision ZDE installs. If your
+catalog does not provide `zui`, [build the SDK from a GitHub checkout](#build-coordinated-changes-from-sibling-checkouts).
 
-If the default catalog lacks a `zui` entry, use the LAN Collection branch
-`feature/LAB-84-zui-catalog`. Copy its
-`collection.yml` into the ZDE user-state directory where `deps.env` lives.
-Skip `zde update` while using this catalog because it fetches the public
-catalog. The installer needs access to the library URL in the selected catalog.
+If your catalog provides `zui`, install and check the SDK with:
 
 ```sh
 zde --no-tty deps install zui
@@ -27,9 +23,18 @@ consumers use the core alone (see [guide](guide.md#build-and-link)).
 
 ### Build coordinated changes from sibling checkouts
 
-Use a private SDK build while editing the library and consumers together. Run
-this from the directory that contains the four checkouts. The SDK install
-stays in the library's build directory.
+Clone [Zeal UI Library](https://github.com/zoul0813/zeal-ui-lib) and the editors
+you want to build as sibling directories. The SDK install stays in the
+library's build directory.
+
+- [Sprite Editor](https://github.com/zoul0813/zeal-sprite-editor)
+- [Tilemap Editor](https://github.com/zoul0813/zeal-tilemap-editor)
+- [Font Editor](https://github.com/zoul0813/zeal-font-editor)
+- [Sound Editor](https://github.com/zoul0813/zeal-sound-editor)
+
+Run this from the parent directory and adjust the loop to match your
+checkouts. For Sound Editor, install the dependencies listed in its README
+and add `zeal-sound-editor` to the loop.
 
 ```sh
 zde --no-tty exec sh -ec '
@@ -49,7 +54,7 @@ Update the Collection entry when releasing a new SDK.
 ### Build a published revision
 
 For an individual editor, run `zde --no-tty cmake` in its clean checkout.
-To build the complete suite, use fresh sibling checkouts `library`, `sprite`,
+To build the graphics editor ZIP, use fresh sibling checkouts `library`, `sprite`,
 `tilemap` and `font`. The helper uses the installed SDK for all four
 checkouts and takes the standalone example sources from `library/examples/`.
 From the parent workspace, with ZUI already installed as above:
@@ -67,3 +72,4 @@ run `zde --no-tty cmake` there. The suite helper places demo binaries/maps in
 `library/build/` for packaging; editor binaries are in their `bin/` directories.
 The package checker runs the TF-root ZIP with private media and does not flash
 anything. Record the SDCC version and installed SDK revisions for reproducibility.
+Build and distribute Sound Editor separately using its README.

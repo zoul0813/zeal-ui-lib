@@ -47,3 +47,7 @@ From a built example project, launch `build/zuidemo.bin` from ZShell. Press `M` 
 See the [native screenshots](docs/screenshots.md) for workspace/buttons, menu, dialog and palette-marker captures with their provenance.
 
 [Build the complete editor suite from clean checkouts](docs/suite-build.md).
+
+## License
+
+[Apache License 2.0](LICENSE).

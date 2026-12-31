@@ -30,6 +30,7 @@ def main():
     bins = {'zse.bin':sprite/'bin/zse.bin','ztme.bin':tilemap/'bin/ztme.bin',
             'zfe.bin':font/'bin/zfe.bin','zuidemo.bin':lib/'build/zuidemo.bin'}
     sample_paths = {
+        'LICENSE': lib/'LICENSE',
         **{f'rocket.{ext}': sprite/'examples'/f'rocket.{ext}' for ext in ('zts', 'ztp')},
         **{f'demo.{ext}': tilemap/'examples'/f'demo.{ext}' for ext in ('zts', 'ztp')},
         'suite.ztme': tilemap/'examples/demo.ztme',
