@@ -3,7 +3,7 @@ set(ZOS_TOOLCHAIN sdcc)
 include($ENV{ZOS_PATH}/cmake/zos_init.cmake)
 project(zeal_ui C)
 option(ZUI_BUILD_SUITE_THEME "Build and install the optional suite theme" ON)
-add_library(zeal_ui STATIC src/base.c src/hit.c src/fill.c src/text.c src/button.c src/dialog.c
+add_library(zeal_ui STATIC src/base.c src/hit.c src/fill.c src/text.c src/font5x7.c src/button.c src/dialog.c
     src/number.c src/cursor.c src/swatch.c src/field.c src/meter.c src/heading.c src/menu.c
     src/dropdown.c src/dropdown_pointer.c src/mouse.c src/strip.c src/status.c src/form.c src/text_form.c)
 set_source_files_properties(src/dropdown.c src/dropdown_pointer.c src/mouse.c src/text_form.c

@@ -1,4 +1,4 @@
-"""Create the disposable LAB-84 text/frame preview from the frozen sprite tree."""
+"""Create the disposable text and frame preview from the reference Sprite Editor checkout."""
 import io
 from pathlib import Path
 import shutil

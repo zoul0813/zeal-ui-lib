@@ -1,35 +1,33 @@
 # Native screenshots
 
-These are native Zeal emulator captures from the `zuidemo` application built from the LAB-84 engineering evidence archive. The selected mode-2 captures are 320×240 emulator frames: the active bitmap viewport is 256×240, with the remainder of the frame showing the monitor border. They show the demo's local custom theme, not the optional suite preset. The demo's `F10`/`Enter`/`Esc` interaction sequence produced the workspace, menu and dialog states; `R` toggled the clipped marker.
+The native emulator captures these examples at 320×240, including the
+borders around the 320×200 active bitmap. The screenshots show what the
+example source draws.
 
-The original RGB PPMs were recorded under `results/demo/` in the LAB-84 native capture archive. To reproduce them, build the demo with ZDE and run the [native capture script](../tests/preview/demo_frames.py) against an unmodified `zoul0813/zeal-sprite-editor` checkout at `a4e0008f5305c0b75b4d9faf1f4bdec25a7b7eab`, using the pinned Zeal OS ROM (`ZEAL_OS_ROM`) and `zeal-headless` 2.0.0-rc2:
+## Suite theme demo
 
-```sh
-python3 tests/preview/demo_frames.py /path/to/unmodified-sprite-editor build captures
-```
+![The suite-themed demo showing buttons, a sample path, a meter, and palette swatches](images/workspace-buttons.png)
 
-These PNGs are lossless conversions of those frames. Archive SHA-256: `391da75c8decc027a48cc3b838f833dd19bae6cfcf8adfc5ba1ae996c4902ae3`. The evidence log reports both mode 2 and mode 3 native captures with exact border, menu/dialog distinction, dismissal and marker restoration checks. Screenshots are illustrative UI states, not physical-hardware photographs.
+[Run the suite example](../examples/README.md#suite-theme-demo) to see the
+same theme used by the editors. The [integration guide](guide.md) shows how
+to initialize a context and draw the first controls.
 
-## Workspace and buttons
+![The Demo menu open with Edit Path, Switch Mode, and Options](images/menu.png)
 
-![Native mode-2 demo workspace with top heading, framed central work area, side panel, lower swatches, status strip and an active button/menu item.](images/workspace-buttons.png)
+Press **F10** to open the dropdown, then use the arrows and **Enter** to
+select a command.
 
-Source frame: `results/demo/mode2-workspace.ppm`.
+![The Edit Sample Path dialog with sample.zts in the text field](images/dialog.png)
 
-## Menu
+**Edit Path** opens a one-field dialog. **Options** opens a checkbox, radio
+buttons, and a select list. The [forms guide](forms.md) shows the source and
+input handling for both.
 
-![Native mode-2 demo with the dropdown menu open over the workspace.](images/menu.png)
+![The Tileset Options form with the Palette Bank list open](images/options-select.png)
 
-Source frame: `results/demo/mode2-menu.ppm`.
+## Custom theme example
 
-## Dialog
+![The core-only sample showing custom theme colors on two buttons](images/custom-theme.png)
 
-![Native mode-2 demo with a centered dialog open over the workspace.](images/dialog.png)
-
-Source frame: `results/demo/mode2-dialog.ppm`.
-
-## Palette swatches and clipped edge marker
-
-![Native mode-2 demo workspace showing the row of palette-role swatches and the clipped warning-color marker at the bottom-right edge.](images/palette-cursor.png)
-
-Source frame: `results/demo/mode2-marker.ppm`.
+[Run the minimal example](../examples/README.md#custom-theme-example) to see
+how the same button widget looks with a different palette and layout.

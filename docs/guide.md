@@ -1,48 +1,92 @@
-# Integration guide
+# Build a UI with ZUI
 
-## What the library does—and does not do
+![The suite-themed ZUI demo with buttons, a path field, a meter, and palette swatches](images/workspace-buttons.png)
 
-The core provides clipped drawing and reusable controls: fill/frame, bitmap-font labels, fixed-width decimal text, buttons, dialogs, swatches, fields, meters, headings, selections, status, hit testing and a clipped 8×8 cursor helper. It does not own a VideoBoard, set bitmap mode, upload a palette, handle keyboard/mouse input, manage the MMU or VRAM pages, load/save project files, or define editor workflows. Those remain application responsibilities.
+This guide uses [the native examples](../examples/README.md). `zuidemo.bin`
+uses the same theme as the editors. `zuimin.bin` shows how to supply your own
+colors and layout. Run either from ZShell to see how the code appears on screen.
 
-The application supplies a `zui_renderer`, opaque target pointer, complete `zui_theme`, and caller-owned scratch row. Renderer `fill` draws a solid-color rectangle; `write` writes a horizontal sequence of indexed pixels. Both must honor the target's addressing and stride and provide any required VRAM banking. The optional `frame` callback is only a fast path for in-bounds frames with output identical to the fill-based behavior; clipping uses fill operations. Callbacks run synchronously, and a context must not be used concurrently or re-entrantly.
+ZUI draws into a target you provide. Your app sets the video mode, uploads the
+palette, reads input and decides what a button or menu item does. A renderer
+bridges ZUI to your target. Its `fill` callback writes a solid rectangle and
+its `write` callback writes one row of indexed pixels. The callbacks handle
+the target's stride and any VRAM banking. The optional `frame` callback can
+accelerate an in-bounds frame with the same pixels as the fill-based rendering.
 
 ## Build and link
 
-Install ZUI through the Software Collection in ZDE:
+With [Zeal Development Environment (ZDE)](https://github.com/zoul0813/zeal-dev-environment)
+installed, install the SDKs from the Software Collection:
 
 ```sh
-zde --no-tty deps install zui
+zde deps install zos zvb zui
 ```
 
-ZDE exports the installed SDK root as `ZUI_PATH`. For the unpublished LAN
-candidate, first load the [review catalog](suite-build.md#software-collection-setup).
-SDK maintainers may instead stage a private SDK as described in the [README](../README.md#build-from-source-sdk-maintainers).
+ZDE exports the installed SDK root as `ZUI_PATH`. See [suite build commands](suite-build.md) for the editor apps.
 
-After initializing the Zeal OS CMake toolchain, a custom-theme app uses:
+After initializing the Zeal OS CMake toolchain, link the core and the
+suite-theme component used in the first example:
 
 ```cmake
 zos_use(zui)
-find_package(ZUI CONFIG REQUIRED)
-target_link_libraries(my_app PRIVATE ZUI::Core)
+find_package(ZUI CONFIG REQUIRED COMPONENTS SuiteTheme)
+target_link_libraries(my_app PRIVATE ZUI::Core ZUI::SuiteTheme)
 ```
 
-To use the optional suite preset explicitly, request `COMPONENTS SuiteTheme`
-in `find_package` and link `ZUI::SuiteTheme` in addition to `ZUI::Core`.
-The SDK can be built without the preset (`-DZUI_BUILD_SUITE_THEME=OFF`);
-requesting it from a core-only install fails during configure. ZUI's
-standalone examples supply their own theme and work without the preset.
-See [Clean suite build](suite-build.md) for pinned review-build commands.
+For your own theme, use `find_package(ZUI CONFIG REQUIRED)` and link only
+`ZUI::Core`, as the [zuimin project](../examples/zuimin/) does.
 
-The imported targets provide SDCC link flags and archive dependencies. Do not
-add ZUI as a source subdirectory, hard-code archive paths, or fetch it from CMake.
+## Draw your first controls
 
-The host check compiles selected core routines with GCC and checks renderer-contract behavior:
+Start with the [renderer in zuimin](../examples/zuimin/main.c). Its `span`
+callback writes one row of pixels to the VideoBoard, and `fill` uses it to
+draw each row of a solid rectangle. The renderer passes `target` to both
+callbacks. This example uses `0` because the callbacks write to the same
+framebuffer.
 
-```sh
-sh tests/host.sh
+```c
+/* The complete example defines fill and span above this initializer. */
+static const zui_renderer renderer = {fill, span, 0};
 ```
 
-## Theme and renderer
+Give `zui_init` a theme, the renderer, the active bitmap dimensions, and a
+scratch row at least as wide as the viewport. Keep the context, renderer,
+and buffer alive while drawing.
+
+```c
+#include <zeal_ui_suite.h>
+
+static zui ui;
+static uint8_t row[320];
+zui_rect panel = {24, 12, 160, 160};
+zui_rect active = {36, 42, 64, 13};
+
+if (!zui_init(&ui, &zui_suite_theme, &renderer, 0, 320, 200, row, sizeof row))
+    return 1;
+
+const uint8_t *color = ui.theme->index;
+zui_fill(&ui, panel, color[ZUI_PANEL]);
+zui_frame(&ui, panel, color[ZUI_EDGE]);
+zui_button(&ui, active, "ACTIVE", 1);
+```
+
+Select 320×200 bitmap mode and upload the theme palette before drawing.
+`zui_init` checks the layout and initializes the context. Mode selection
+and palette uploads belong to the app. The final argument to `zui_button`
+selects the highlighted style.
+To make the button actionable, use `zui_hit(active, x, y)` on a click and
+run your command when it returns true.
+
+## Make a custom theme
+
+![The core-only minimal example with its own palette, centered panel, and two button states](images/custom-theme.png)
+
+`zuimin.bin` uses the same rendering approach and a different `zui_theme`. Start
+with its [theme definition](../examples/zuimin/main.c), adjust `rgb565`, and
+rebuild. `ZUI_FONT5X7` initializes the font field from the 5×7 asset in
+`ZUI::Core`. Use it with your own palette and layouts, or supply your own
+glyph data and font metrics. Referencing the built-in font does not link
+the suite theme.
 
 A `zui_theme` is read-only for the duration of use. It contains:
 
@@ -55,33 +99,47 @@ The renderer must provide both `fill` and `write`; `frame` is optional. `target`
 
 ## Viewport, stride and bitmap modes
 
-The checked native preview uses two layouts: bitmap mode 2 at 256×240 and bitmap mode 3 at 320×200. The mode-2 image is narrower than the emulator's 320-pixel capture; the native capture includes horizontal border. Mode 3 has a 320-pixel active width and a 200-pixel active height; the capture includes the remaining vertical border. Pass active viewport dimensions to `zui_init`, not the full monitor/capture dimensions.
+The suite demo supports 256×240 in mode 2 and 320×200 in mode 3. Pass the
+active bitmap size to `zui_init`. The emulator's 320×240 captures also
+include the monitor border where the viewport is smaller.
 
 The library doesn't know physical row stride, pixel-memory base, bank/page boundaries or border storage. The app's renderer must map `(x,y)` with its actual stride and write across any bank/page boundary safely. In the preview, stride is 256 in mode 2 and 320 in mode 3. `zui_init` receives the active width/height and uses them to select a layout; it does not accept or calculate stride. The caller must update mode, stride, palette, target/banking setup and context when switching modes. Do not assume a 256-wide viewport is stored at a 320-byte stride or vice versa.
 
 Text and widget clipping is against the active viewport; the library does not paint the monitor border. The application initializes border state and display palette as required by its selected mode.
 
-## Optional Zeal suite preset
+## Add a dropdown
 
-The suite preset is a separate static archive (`zeal_ui_suite.lib`) and header (`zeal_ui_suite.h`). The editors include that header, link both archives, and pass `&zui_suite_theme` as the second argument to `zui_init`. Initialization selects a viewport layout but **does not** set the graphics mode or upload the preset palette. The core and native demos never select the preset implicitly.
+![The Demo dropdown with Edit Path, Switch Mode, and Options](images/menu.png)
 
-## Shared dropdowns and mouse input
+The [demo](../examples/zuidemo/main.c) draws these rows with `zui_menu_rect`
+and `zui_menu_row` from `zeal_ui.h`. Its `paint_overlay` function computes
+the first row and draws the labels and shortcuts:
+
+```c
+zui_rect menu;
+zui_menu_rect(&ui, &menu, 4, 116, 0, 1);
+zui_menu_row(&ui, menu, "EDIT PATH", "", 0, selected == 0);
+menu.y += ZUI_MENU_ROW_HEIGHT;
+zui_menu_row(&ui, menu, "SWITCH MODE", "M", 0, selected == 1);
+```
+
+For an editor with multiple tabs, include `zeal_ui.h`, request `Dropdown`
+in `find_package`, and link `ZUI::Core`. The shared dropdown helpers manage selection and hit
+testing for you.
 
 Declare the tabs and their item ranges in a `zui_dropdown_bar`. The item callback supplies a label, a command ID from 0 to 253, and optional shortcut and checked state. Call `zui_dropdown_tabs` when painting the workspace and `zui_dropdown_open` to open a tab. Keep one `zui_dropdown` per open menu.
 
 Pass navigation events to `zui_dropdown_key` and pointer clicks to `zui_dropdown_click`. The library fits the dropdown to the viewport, wraps tab and row navigation, and repaints the old and new highlighted rows. Handle returned command IDs in the app. `ZUI_MENU_OPEN` keeps the menu active and `ZUI_MENU_CLOSED` dismisses it. The restore callback receives the exposed workspace rectangle on tab switch or close. Render the underlying document from current state within that area.
 
-On ZealOS, include `zeal_ui_mouse.h` for the shared `#MOUS` adapter. Supply a cursor transfer callback for the same framebuffer as the renderer. Poll for movement and button changes in the app input loop. Hide the cursor before keyboard-triggered drawing and show it after handling mouse input. Keyboard input remains available when the device is missing.
+## Connect the mouse
 
-## Working SDCC examples
+On ZealOS, include `zeal_ui_mouse.h` and link `ZUI::Core` for the shared `#MOUS` adapter. Supply a cursor transfer callback for the same framebuffer as the renderer. Poll for movement and button changes in the app input loop. Hide the cursor before keyboard-triggered drawing and show it after handling mouse input. Keyboard input remains available when the device is missing.
 
-Both examples are build targets from the same [complete source](../examples/main.c), not host-only snippets or placeholder callbacks. `zuimin` uses only core drawing, labels and a button; `zuidemo` adds a dropdown, field, dialog, swatches and a clipped cursor. The difference is controlled by `ZUI_MINIMAL` in CMake. Use the source and the matching `.map` files in the separate example build to see what actually links.
+## Open a form
 
-1. Start with `span`, `fill` and `transfer`: the example computes an address using the active stride and splits spans that cross a 16 KiB boundary. The program restores the mapped page before leaving `transfer`.
-2. Read `theme`, `layouts` and `set_mode`: the demo supplies its own colors and layouts, shares the standalone glyph data without linking the suite preset, and initializes a context for the selected mode. Keep the roles in the palette slots listed in `theme.index`.
-3. Read `paint` and `paint_dialog`: `zui_menu_rect` computes the same row geometry that can be used for redraw or hit tests; `zui_menu_row` owns the highlight and optional shortcut/check label. The app owns the current selection. Use `zui_field_title` and `zui_field` together to indicate focus. Draw dialog actions with `zui_button`; the app owns their meanings and key bindings.
-4. Read `main` and `edge_pointer`: edit a draft string and commit it only on Enter. On cancel, the committed value is unchanged. A cursor must be hidden at the same coordinates before repainting or moving. Restore display, palette and keyboard state before returning to ZShell.
+![The Tileset Options form in the suite demo](images/options-form.png)
 
-## Native demo
-
-The [standalone example project](../examples/README.md) produces `zuidemo.bin` and `zuimin.bin`. The demo owns mode selection, renderer banking/stride, palette setup/restoration, keyboard input and ZShell return. `M` switches modes, `F10` opens the menu, Up/Down selects an item, Enter activates it, and Esc cancels. In Edit Path, type a short path, use Backspace to edit and Enter to keep the demo value in memory; it never writes files. `R` toggles the clipped cursor outside the field and `Q` returns to ZShell. The minimal demo excludes the optional interactive widgets and cursor. Neither demo links or initializes the suite preset; both define a local custom theme in `examples/main.c`.
+Once a menu item can run a command, give it a form to open. The
+[forms guide](forms.md) shows the field descriptors and input loop behind
+the screenshot. The [full example source](../examples/zuidemo/main.c) also shows
+mode switching, palette restoration, and VRAM page handling.
