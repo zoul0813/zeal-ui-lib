@@ -1,8 +1,8 @@
 # Native screenshots
 
-The native emulator captures these examples at 320×240, including the
-borders around the 320×200 active bitmap. The screenshots show what the
-example source draws.
+These screenshots show the full 640×480 display, including the borders
+around each 320×200 bitmap. Each pixel of the emulator's 320×240 capture
+is repeated in a 2×2 block to match the display scaling.
 
 ## Suite theme demo
 
