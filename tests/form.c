@@ -22,6 +22,8 @@ int main(void) {
     assert(zui_form_field_at(&form, 19, 62) == form.count);
 
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'A') == ZUI_FORM_FIELD_CHANGED);
+    assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 0) == ZUI_FORM_KEEP);
+    assert(zui_text_form_edit(text, sizeof text, ZUI_FORM_TYPE, 0) == ZUI_FORM_KEEP);
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'a') == ZUI_FORM_FIELD_CHANGED);
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'e') == ZUI_FORM_FIELD_CHANGED);
     assert(zui_form_key(&form, &state, ZUI_FORM_TYPE, 'z') == ZUI_FORM_KEEP);

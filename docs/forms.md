@@ -80,8 +80,22 @@ values shown in the workspace.
 
 ![The palette bank select list open with Bank 1 highlighted](images/options-select.png)
 
-Translate hardware keys to the events that `zui_form_key` expects. The
-library handles focus and the open list.
+On ZealOS, include `zeal_ui_keyboard.h` and keep a zero-initialized
+`zui_keyboard` for each raw input stream. Pass each byte read from the keyboard
+to `zui_keyboard_feed`. A nonzero result is a key. Check `released` before
+sending a press to the form, and use `ZUI_KEY_SHIFT` to check for Shift+Tab. The adapter tracks
+both modifier sides across reads and dialogs. Applications still choose
+which shortcuts repeat and how held keys affect their tools.
+
+To enter text, pass the key to `zui_keyboard_text`. It applies US Shift
+punctuation, Shift and Caps Lock for letters, and translates keypad digits
+and decimal point. ZealOS selects the base keyboard layout. For a numeric
+field that accepts digits while Shift is held, use `zui_keyboard_keypad`
+before checking the digit range.
+
+Pass the resulting text and form events to `zui_form_key`. The library
+handles focus and the open list. Other input sources can send these events
+directly.
 
 | Input | Form event | What happens |
 |---|---|---|
