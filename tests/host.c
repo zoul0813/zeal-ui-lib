@@ -137,5 +137,20 @@ int main(void)
         for (unsigned y = 0; y < b.h; ++y)
             for (unsigned x = b.w; x < b.stride; ++x) assert(pixel(&b,x,y) == 0);
     }
+    zui_theme builtin = theme;
+    builtin.font = (zui_font)ZUI_FONT5X7;
+    assert(zui_init(&ui, &builtin, &renderer, &b, b.w, b.h, row, sizeof row));
+    zui_label(&ui, 0, 0, "{|}~?", 1, 0);
+    for (unsigned glyph = 0; glyph < 4; ++glyph) {
+        unsigned ink = 0, distinct = 0;
+        for (unsigned y = 0; y < 7; ++y) {
+            for (unsigned x = 0; x < 5; ++x) {
+                uint8_t c = pixel(&b, 6 * glyph + x, y);
+                ink += c != 0;
+                distinct += c != pixel(&b, 24 + x, y);
+            }
+        }
+        assert(ink && distinct);
+    }
     puts("Host renderer checks passed for 256x240 and 320x200 (padded strides)");
 }

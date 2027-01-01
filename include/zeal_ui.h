@@ -13,7 +13,7 @@ typedef struct {
 
 /* Optional built-in 5x7 bitmap font for themes, with a one-pixel advance gap. */
 extern const uint8_t zui_font5x7_rows[][7];
-#define ZUI_FONT5X7 {&zui_font5x7_rows[0][0], 32, 122, '?', 5, 7, 6, ZUI_FONT_ROWS}
+#define ZUI_FONT5X7 {&zui_font5x7_rows[0][0], ' ', '~', '?', 5, 7, 6, ZUI_FONT_ROWS}
 
 typedef struct {
     uint16_t width, height;

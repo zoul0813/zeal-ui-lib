@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 "${CC:-gcc}" -std=c99 -Wall -Wextra -Werror -pedantic -Iinclude \
-    src/base.c src/hit.c src/fill.c src/text.c src/number.c src/cursor.c \
+    src/base.c src/hit.c src/fill.c src/text.c src/font5x7.c src/number.c src/cursor.c \
     src/button.c src/menu.c src/dropdown.c src/dropdown_pointer.c tests/host.c -o "$work/host"
 "$work/host"
 "${CC:-gcc}" -std=c99 -Wall -Wextra -Werror -pedantic -Iinclude \
